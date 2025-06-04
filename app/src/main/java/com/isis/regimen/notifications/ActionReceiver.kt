@@ -13,15 +13,10 @@ class ActionReceiver : BroadcastReceiver() {
     }
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == ACTION_COMPLETE_SLOT) {
-            val slotId = intent.getStringExtra(NotificationHelper.EXTRA_SLOT_ID) ?: return
-            val slot = DaySlot.fromId(slotId)
-            val repo = RegimenRepository(context)
-            repo.getDailyChecklist()
-                .filter { it.slot == slot && !it.isCourseExpired }
-                .forEach { repo.markEntryCompleted(it.entryKey) }
-
-            NotificationManagerCompat.from(context).cancel(slot.ordinal + 500)
-        }
+        if (intent.action != ACTION_COMPLETE_SLOT) return
+        val slot = DaySlot.fromIdOrNull(intent.getStringExtra(NotificationHelper.EXTRA_SLOT_ID))
+            ?: return
+        RegimenRepository(context).markSlotCompleted(slot)
+        NotificationManagerCompat.from(context).cancel(500 + slot.ordinal)
     }
 }

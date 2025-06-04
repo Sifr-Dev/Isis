@@ -8,11 +8,13 @@ import com.isis.regimen.model.DaySlot
 
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val slotId = intent.getStringExtra(NotificationHelper.EXTRA_SLOT_ID) ?: return
-        val slot = DaySlot.fromId(slotId)
+        val slot = DaySlot.fromIdOrNull(intent.getStringExtra(NotificationHelper.EXTRA_SLOT_ID))
+            ?: return
 
         NotificationHelper.showSlotReminderNotification(context, slot)
 
+        // Re-arm the next day's occurrence. Alarms are one-shot so a reboot,
+        // timezone change or force-stop cannot silently leave a stale schedule.
         val repo = RegimenRepository(context)
         val config = repo.getReminderConfig(slot)
         if (config.enabled) {
