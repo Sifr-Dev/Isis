@@ -1,5 +1,6 @@
 package com.isis.regimen.timer
 
+import java.util.Locale
 import kotlin.math.max
 
 /**
@@ -42,10 +43,12 @@ object TimerMath {
         val hours = safe / 3600
         val minutes = (safe % 3600) / 60
         val secs = safe % 60
+        // Locale.US keeps the countdown in Latin digits with a colon separator,
+        // matching the monospaced tabular-numeral typography in every language.
         return if (hours > 0) {
-            "%d:%02d:%02d".format(hours, minutes, secs)
+            String.format(Locale.US, "%d:%02d:%02d", hours, minutes, secs)
         } else {
-            "%02d:%02d".format(minutes, secs)
+            String.format(Locale.US, "%02d:%02d", minutes, secs)
         }
     }
 }

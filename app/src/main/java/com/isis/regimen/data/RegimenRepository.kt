@@ -136,9 +136,13 @@ class RegimenRepository(
 
     fun addOrUpdateMedication(item: MedicationItem) {
         val current = getMedications().toMutableList()
-        val existingIdx = current.indexOfFirst { it.id == item.id }
+        val existingIdx = current.indexOfFirst {
+            it.id == item.id || it.sameRegimenEntryAs(item)
+        }
         if (existingIdx >= 0) {
-            current[existingIdx] = item
+            // Adding the same drug again updates the existing dose instead of
+            // creating a duplicate checklist row.
+            current[existingIdx] = item.copy(id = current[existingIdx].id)
         } else {
             current.add(item)
         }
