@@ -65,14 +65,38 @@ class AbsorptionTimerService : Service() {
         /**
          * Restores the persisted countdown into the UI and, when it is still
          * running, asks the service to re-attach so an app restart does not
-         * silently kill an active timer.
+         * silently kill an active timer. Always recomputes the remainder from
+         * the stored deadline so a stale in-memory value is never displayed.
          */
         fun syncFromStorage(context: Context) {
-            val stored = RegimenRepository(context).getActiveTimer()
-            if (_timerFlow.value == null) {
-                _timerFlow.value = stored
+            val repo = RegimenRepository(context)
+            val stored = repo.getActiveTimer()
+            if (stored == null) {
+                _timerFlow.value = null
+                return
             }
-            if (stored != null && stored.isRunning && !stored.isCompleted) {
+
+            val now = System.currentTimeMillis()
+            val refreshed = when {
+                stored.isRunning && stored.endEpochMillis > 0 -> {
+                    val remaining = TimerMath.remainingSecondsAt(stored.endEpochMillis, now)
+                    if (remaining <= 0) {
+                        stored.copy(
+                            remainingSeconds = 0,
+                            endEpochMillis = 0L,
+                            isRunning = false,
+                            isCompleted = true
+                        )
+                    } else {
+                        stored.copy(remainingSeconds = remaining)
+                    }
+                }
+                else -> stored
+            }
+            if (refreshed != stored) repo.saveActiveTimer(refreshed)
+            _timerFlow.value = refreshed
+
+            if (refreshed.isRunning && !refreshed.isCompleted) {
                 val intent = Intent(context, AbsorptionTimerService::class.java).apply {
                     action = ACTION_RESUME
                 }
@@ -95,7 +119,7 @@ class AbsorptionTimerService : Service() {
                 putExtra(EXTRA_LABEL_AR, labelAr)
                 putExtra(EXTRA_SECONDS, seconds)
             }
-            context.startForegroundService(intent)
+            runCatching { context.startForegroundService(intent) }
         }
 
         fun sendCommand(context: Context, action: String) {
@@ -103,8 +127,9 @@ class AbsorptionTimerService : Service() {
                 this.action = action
             }
             // Foreground-service PendingIntent path keeps controls usable from the
-            // notification even while the app is in the background.
-            context.startForegroundService(intent)
+            // notification even while the app is in the background. Starting a
+            // service can be refused by the platform; never crash the caller.
+            runCatching { context.startForegroundService(intent) }
         }
     }
 
@@ -314,8 +339,12 @@ class AbsorptionTimerService : Service() {
 
     private fun notifyOngoing(state: ActiveTimerState) {
         if (!NotificationHelper.canPostNotifications(this)) return
-        NotificationManagerCompat.from(this)
-            .notify(ONGOING_NOTIF_ID, buildOngoingNotification(state))
+        try {
+            NotificationManagerCompat.from(this)
+                .notify(ONGOING_NOTIF_ID, buildOngoingNotification(state))
+        } catch (_: SecurityException) {
+            // The user revoked POST_NOTIFICATIONS between the check and the post.
+        }
     }
 
     private fun onTimerFinished(state: ActiveTimerState) {
@@ -354,8 +383,10 @@ class AbsorptionTimerService : Service() {
             .setContentIntent(openIntent)
             .build()
 
-        runCatching {
+        try {
             NotificationManagerCompat.from(this).notify(DONE_NOTIF_ID, doneNotif)
+        } catch (_: SecurityException) {
+            // Notifications can be revoked while the timer is running.
         }
     }
 

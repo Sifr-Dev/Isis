@@ -2,6 +2,7 @@ package com.isis.regimen.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 
 /**
  * Minimal persistence seam. Production uses SharedPreferences; JVM tests use an
@@ -28,31 +29,31 @@ class SharedPreferencesStore(private val prefs: SharedPreferences) : KeyValueSto
         prefs.getString(key, defaultValue)
 
     override fun putString(key: String, value: String) {
-        prefs.edit().putString(key, value).apply()
+        prefs.edit { putString(key, value) }
     }
 
     override fun getStringSet(key: String, defaultValue: Set<String>): Set<String> =
         prefs.getStringSet(key, defaultValue)?.toSet() ?: defaultValue
 
     override fun putStringSet(key: String, value: Set<String>) {
-        prefs.edit().putStringSet(key, value).apply()
+        prefs.edit { putStringSet(key, value) }
     }
 
     override fun getBoolean(key: String, defaultValue: Boolean): Boolean =
         prefs.getBoolean(key, defaultValue)
 
     override fun putBoolean(key: String, value: Boolean) {
-        prefs.edit().putBoolean(key, value).apply()
+        prefs.edit { putBoolean(key, value) }
     }
 
     override fun getInt(key: String, defaultValue: Int): Int = prefs.getInt(key, defaultValue)
 
     override fun putInt(key: String, value: Int) {
-        prefs.edit().putInt(key, value).apply()
+        prefs.edit { putInt(key, value) }
     }
 
     override fun remove(key: String) {
-        prefs.edit().remove(key).apply()
+        prefs.edit { remove(key) }
     }
 }
 
