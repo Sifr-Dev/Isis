@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">إيزيس</string>
+
+    <string name="channel_reminders_name">تذكيرات الجرعات</string>
+    <string name="channel_reminders_description">تذكيرات يومية مجدولة لكل موعد في الجدول.</string>
+    <string name="channel_timers_name">المؤقتات النشطة</string>
+    <string name="channel_timers_description">عد تنازلي صامت ومستمر لمؤقتات الامتصاص والجفاف.</string>
+    <string name="channel_timer_alerts_name">تنبيهات المؤقت</string>
+    <string name="channel_timer_alerts_description">تنبيه عند اكتمال مؤقت الامتصاص أو الجفاف.</string>
+
+    <string name="timer_no_active">لا يوجد عد تنازلي نشط</string>
+
+    <string name="cd_toggle_dose">تغيير حالة الجرعة</string>
+    <string name="cd_open_journal">قراءة النشرة الدوائية الكاملة</string>
+    <string name="cd_remove_medication">إزالة الدواء</string>
+    <string name="cd_change_language">تغيير اللغة</string>
+    <string name="cd_change_theme">تغيير المظهر</string>
+    <string name="cd_clear_search">مسح البحث</string>
+    <string name="cd_search">البحث في قواعد البيانات الدوائية</string>
+    <string name="cd_clear_filter">مسح تصفية النشرة</string>
+    <string name="cd_pause_resume">إيقاف أو استئناف العد التنازلي</string>
+    <string name="cd_dismiss_timer">إيقاف العد التنازلي</string>
+    <string name="cd_timer_progress">تقدم العد التنازلي</string>
+    <string name="cd_add_medication">إضافة دواء</string>
+
+    <string name="disclaimer_title">قبل البدء</string>
+    <string name="disclaimer_intro">إيزيس قائمة شخصية للجرعات وقارئ للنشرات الدوائية ومؤقت للتذكيرات. صُمم ليساعدك على اتباع خطة اتفقت عليها أنت وطبيبك مسبقاً.</string>
+    <string name="disclaimer_not_advice">هذا التطبيق ليس جهازاً طبياً ولا يقوم بالتشخيص أو الوصف أو تقديم رعاية طارئة. لا شيء فيه يُعد نصيحة طبية. اتبع دائماً إرشادات طبيبك والنشرة الرسمية للمنتج، ولا تبدأ أو توقف أو تغيّر جرعة بسبب هذا التطبيق.</string>
+    <string name="disclaimer_emergency">في حالة الطوارئ الطبية، اتصل بخدمات الطوارئ المحلية فوراً.</string>
+    <string name="disclaimer_privacy_title">بياناتك تبقى على هذا الجهاز</string>
+    <string name="disclaimer_privacy">يُحفظ جدولك ومواعيد تذكيراتك وسجل الإنجاز وحالة المؤقت في التخزين الخاص بهذا التطبيق فقط. لا يوجد حساب أو تحليلات أو إعلانات أو قياس عن بُعد، والبيانات مستبعدة من نسخ النظام الاحتياطي.</string>
+    <string name="disclaimer_network">لا يُستخدم الاتصال بالشبكة إلا عند بحثك الصريح في قواعد النشرات الدوائية العامة التابعة لإدارة الغذاء والدواء الأمريكية والمكتبة الوطنية للطب. تُرسل كلمات البحث إلى تلك الواجهات العامة، ولا تغادر أي بيانات أخرى الجهاز.</string>
+    <string name="disclaimer_accept">أفهم وأوافق</string>
+    <string name="disclaimer_footer">يمكنك إعادة فتح هذا الإشعار في أي وقت من الإعدادات.</string>
+
+    <string name="empty_today_title">لا توجد جرعات مجدولة</string>
+    <string name="empty_today_body">أضف دواءً لبناء قائمة اليوم وجدولة تذكيراتها.</string>
+    <string name="empty_today_action">إضافة دواء</string>
+
+    <string name="settings_privacy_title">الخصوصية والإشعار الطبي</string>
+    <string name="settings_privacy_body">تبقى بيانات الجدول والمؤقت على هذا الجهاز. يتصل البحث الدوائي بواجهات FDA/NLM العامة فقط عند البحث. لا يقدم هذا التطبيق نصيحة طبية.</string>
+    <string name="settings_privacy_open">قراءة الإشعار الكامل</string>
+</resources>

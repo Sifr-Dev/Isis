@@ -13,6 +13,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -82,6 +86,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -90,6 +97,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.isis.regimen.R
 import com.isis.regimen.data.RegimenRepository
 import com.isis.regimen.model.ActiveTimerState
 import com.isis.regimen.model.AppLanguage
@@ -124,6 +132,7 @@ fun IsisApp(repository: RegimenRepository) {
     var themePref by remember { mutableStateOf(repository.getThemePreference()) }
     var selectedTab by remember { mutableStateOf(MainTab.TODAY) }
     var refreshTick by remember { mutableIntStateOf(0) }
+    var disclaimerAccepted by remember { mutableStateOf(repository.hasAcceptedDisclaimer()) }
 
     var journalTarget by remember { mutableStateOf<JournalViewerPayload?>(null) }
     var addMedicationDraft by remember { mutableStateOf<AddMedicationDraft?>(null) }
@@ -137,6 +146,22 @@ fun IsisApp(repository: RegimenRepository) {
 
     IsisTheme(preference = themePref) {
         CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+            if (!disclaimerAccepted) {
+                DisclaimerScreen(
+                    language = language,
+                    onToggleLanguage = {
+                        val next = if (language == AppLanguage.EN) AppLanguage.AR else AppLanguage.EN
+                        language = next
+                        repository.setLanguage(next)
+                    },
+                    onAccept = {
+                        repository.setDisclaimerAccepted(true)
+                        disclaimerAccepted = true
+                    }
+                )
+                return@CompositionLocalProvider
+            }
+
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.background,
                 topBar = {
@@ -229,7 +254,8 @@ fun IsisApp(repository: RegimenRepository) {
                                         canAddToRegimen = false,
                                         onAddClicked = null
                                     )
-                                }
+                                },
+                                onOpenMedications = { selectedTab = MainTab.MEDICATIONS }
                             )
 
                             MainTab.TIMERS -> TimersScreen(
@@ -320,7 +346,8 @@ fun IsisApp(repository: RegimenRepository) {
                                 },
                                 onTestNotification = {
                                     NotificationHelper.showTestNotification(context)
-                                }
+                                },
+                                onShowDisclaimer = { disclaimerAccepted = false }
                             )
                         }
                     }
@@ -356,6 +383,130 @@ fun IsisApp(repository: RegimenRepository) {
 }
 
 @Composable
+private fun DisclaimerScreen(
+    language: AppLanguage,
+    onToggleLanguage: () -> Unit,
+    onAccept: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background
+    ) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    Surface(
+                        onClick = onToggleLanguage,
+                        shape = RoundedCornerShape(6.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                    ) {
+                        Text(
+                            text = if (language == AppLanguage.EN) "عربي" else "EN",
+                            style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.disclaimer_title),
+                    style = MaterialTheme.typography.titleLarge
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = stringResource(R.string.disclaimer_intro),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            item {
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error)
+                ) {
+                    Text(
+                        text = stringResource(R.string.disclaimer_not_advice),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(14.dp)
+                    )
+                }
+            }
+
+            item {
+                Text(
+                    text = stringResource(R.string.disclaimer_emergency),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+
+            item {
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                ) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        Text(
+                            text = stringResource(R.string.disclaimer_privacy_title),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = stringResource(R.string.disclaimer_privacy),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = stringResource(R.string.disclaimer_network),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            item {
+                Button(
+                    onClick = onAccept,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text(stringResource(R.string.disclaimer_accept))
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.disclaimer_footer),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun IsisTopBar(
     language: AppLanguage,
     themePref: ThemePreference,
@@ -364,6 +515,7 @@ private fun IsisTopBar(
     onCycleTheme: () -> Unit
 ) {
     Surface(
+        modifier = Modifier.statusBarsPadding(),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
@@ -415,7 +567,7 @@ private fun IsisTopBar(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Translate,
-                            contentDescription = "Language",
+                            contentDescription = stringResource(R.string.cd_change_language),
                             modifier = Modifier.size(14.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -443,7 +595,7 @@ private fun IsisTopBar(
                             ThemePreference.LIGHT -> Icons.Outlined.LightMode
                             ThemePreference.SYSTEM -> Icons.Outlined.LightMode
                         },
-                        contentDescription = "Theme",
+                        contentDescription = stringResource(R.string.cd_change_theme),
                         modifier = Modifier
                             .padding(6.dp)
                             .size(16.dp),
@@ -479,7 +631,7 @@ private fun IsisBottomNav(
                 NavigationBarItem(
                     selected = selectedTab == tab,
                     onClick = { onSelectTab(tab) },
-                    icon = { Icon(icon, contentDescription = label, modifier = Modifier.size(20.dp)) },
+                    icon = { Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp)) },
                     label = { Text(label, style = MaterialTheme.typography.labelSmall) },
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = MaterialTheme.colorScheme.primary,
@@ -502,6 +654,7 @@ private fun ActiveTimerBanner(
     onAddMinute: () -> Unit,
     onStop: () -> Unit
 ) {
+    val progressDescription = stringResource(R.string.cd_timer_progress)
     val progress = if (timer.totalSeconds > 0) {
         ((timer.totalSeconds - timer.remainingSeconds).toFloat() / timer.totalSeconds.toFloat()).coerceIn(0f, 1f)
     } else 1f
@@ -555,7 +708,7 @@ private fun ActiveTimerBanner(
                         IconButton(onClick = onPauseResume, modifier = Modifier.size(32.dp)) {
                             Icon(
                                 imageVector = if (timer.isRunning) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
-                                contentDescription = "Pause/Resume",
+                                contentDescription = stringResource(R.string.cd_pause_resume),
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -569,7 +722,7 @@ private fun ActiveTimerBanner(
                     IconButton(onClick = onStop, modifier = Modifier.size(32.dp)) {
                         Icon(
                             imageVector = Icons.Outlined.Close,
-                            contentDescription = "Dismiss",
+                            contentDescription = stringResource(R.string.cd_dismiss_timer),
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -579,7 +732,8 @@ private fun ActiveTimerBanner(
                 progress = { progress },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(2.dp),
+                    .height(2.dp)
+                    .semantics { contentDescription = progressDescription },
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.outline
             )
@@ -595,7 +749,8 @@ private fun TodayChecklistScreen(
     onToggleEntry: (String) -> Unit,
     onResetToday: () -> Unit,
     onStartTimer: (String, String, String, Int) -> Unit,
-    onOpenJournal: (MedicationItem) -> Unit
+    onOpenJournal: (MedicationItem) -> Unit,
+    onOpenMedications: () -> Unit
 ) {
     val entries = remember(refreshTick) { repository.getDailyChecklist() }
     val activeEntries = entries.filter { !it.isCourseExpired }
@@ -668,6 +823,39 @@ private fun TodayChecklistScreen(
                         color = MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.surfaceVariant
                     )
+                }
+            }
+        }
+
+        if (entries.isEmpty()) {
+            item(key = "empty_today") {
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                ) {
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        Text(
+                            text = stringResource(R.string.empty_today_title),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = stringResource(R.string.empty_today_body),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Button(onClick = onOpenMedications, shape = RoundedCornerShape(6.dp)) {
+                            Icon(
+                                imageVector = Icons.Outlined.Add,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(stringResource(R.string.empty_today_action))
+                        }
+                    }
                 }
             }
         }
@@ -786,7 +974,7 @@ private fun ChecklistDoseCard(
                 ) {
                     Icon(
                         imageVector = if (entry.isCompleted) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
-                        contentDescription = "Toggle dose",
+                        contentDescription = stringResource(R.string.cd_toggle_dose),
                         tint = when {
                             entry.isCourseExpired -> MaterialTheme.colorScheme.error
                             entry.isCompleted -> MaterialTheme.colorScheme.primary
@@ -818,7 +1006,7 @@ private fun ChecklistDoseCard(
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.MenuBook,
-                                contentDescription = "Read Full Drug Journal",
+                                contentDescription = stringResource(R.string.cd_open_journal),
                                 modifier = Modifier.size(16.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1232,7 +1420,7 @@ private fun MedicationsAndSearchScreen(
                                         hasSearched = false
                                         searchError = null
                                     }) {
-                                        Icon(Icons.Outlined.Close, contentDescription = "Clear", modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.cd_clear_search), modifier = Modifier.size(16.dp))
                                     }
                                 }
                             },
@@ -1245,7 +1433,7 @@ private fun MedicationsAndSearchScreen(
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 14.dp)
                         ) {
-                            Icon(Icons.Outlined.Search, contentDescription = "Search", modifier = Modifier.size(18.dp))
+                            Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.cd_search), modifier = Modifier.size(18.dp))
                         }
                     }
 
@@ -1374,7 +1562,7 @@ private fun MedicationsAndSearchScreen(
                     shape = RoundedCornerShape(6.dp),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                 ) {
-                    Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(15.dp))
+                    Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.cd_add_medication), modifier = Modifier.size(15.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = if (language == AppLanguage.AR) "إضافة مخصصة" else "Custom Drug",
@@ -1509,7 +1697,7 @@ private fun SavedMedicationCard(
                     IconButton(onClick = onDelete, modifier = Modifier.size(28.dp)) {
                         Icon(
                             imageVector = Icons.Outlined.Delete,
-                            contentDescription = "Remove",
+                            contentDescription = stringResource(R.string.cd_remove_medication),
                             modifier = Modifier.size(16.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1702,7 +1890,7 @@ private fun CanonicalJournalSheet(
                 trailingIcon = {
                     if (filterKeyword.isNotEmpty()) {
                         IconButton(onClick = { filterKeyword = "" }) {
-                            Icon(Icons.Outlined.Close, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.cd_clear_filter), modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -1995,7 +2183,8 @@ private fun SettingsScreen(
     onLanguageChange: (AppLanguage) -> Unit,
     onThemeChange: (ThemePreference) -> Unit,
     onSettingsMutated: () -> Unit,
-    onTestNotification: () -> Unit
+    onTestNotification: () -> Unit,
+    onShowDisclaimer: () -> Unit
 ) {
     val context = LocalContext.current
     var vibrationEnabled by remember { mutableStateOf(repository.isVibrationEnabled()) }
@@ -2236,8 +2425,38 @@ private fun SettingsScreen(
                             onCheckedChange = {
                                 vibrationEnabled = it
                                 repository.setVibrationEnabled(it)
+                                NotificationHelper.applyVibrationPreference(context, it)
                             }
                         )
+                    }
+                }
+            }
+        }
+
+        item {
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_privacy_title),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_privacy_body),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    TextButton(
+                        onClick = onShowDisclaimer,
+                        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp)
+                    ) {
+                        Text(stringResource(R.string.settings_privacy_open))
                     }
                 }
             }
