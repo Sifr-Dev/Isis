@@ -239,6 +239,23 @@ class RegimenRepositoryTest {
     }
 
     @Test
+    fun `a fresh install has not accepted the medical notice`() {
+        newRepository()
+        assertFalse(repository.hasAcceptedDisclaimer())
+    }
+
+    @Test
+    fun `reminder edits persist enabled state and time`() {
+        newRepository()
+        repository.saveReminderConfig(ReminderConfig(DaySlot.NIGHT, 21, 15, enabled = false))
+
+        val stored = repository.getReminderConfig(DaySlot.NIGHT)
+        assertEquals(21, stored.hour)
+        assertEquals(15, stored.minute)
+        assertFalse(stored.enabled)
+    }
+
+    @Test
     fun `language theme vibration and disclaimer preferences persist`() {
         newRepository()
         repository.setLanguage(AppLanguage.AR)
