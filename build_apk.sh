@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "Building Isis Android APK (v1.1.0)..."
-gradle assembleDebug --no-daemon
-cp app/build/outputs/apk/debug/app-debug.apk ./Isis-v1.1.0.apk
-echo "Done: ./Isis-v1.1.0.apk"
+cd "$(dirname "$0")"
+echo "Building Isis Android APK (debug)..."
+./gradlew assembleDebug
+cp app/build/outputs/apk/debug/app-debug.apk ./Isis-debug.apk
+echo "Done: ./Isis-debug.apk"
