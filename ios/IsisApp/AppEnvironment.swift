@@ -60,15 +60,18 @@ public final class AppEnvironment {
     public static func preview(
         store: KeyValueStore = InMemoryKeyValueStore(),
         search: DrugSearching = StubDrugSearch(results: []),
-        notifications: NotificationScheduling = NotificationSchedulingDisabled(),
-        haptics: Haptics = NoopHaptics(),
+        notifications: NotificationScheduling? = nil,
+        haptics: Haptics? = nil,
         now: @escaping () -> Date = { Date() }
     ) -> AppEnvironment {
+        // Default-argument expressions are evaluated outside the main actor, so
+        // the @MainActor adapters are constructed here instead of in the
+        // parameter list.
         AppEnvironment(
             repository: RegimenRepository(store: store),
             search: search,
-            notifications: notifications,
-            haptics: haptics,
+            notifications: notifications ?? NotificationSchedulingDisabled(),
+            haptics: haptics ?? NoopHaptics(),
             now: now
         )
     }

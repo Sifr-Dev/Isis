@@ -68,6 +68,19 @@ final class RenderSnapshotTests: XCTestCase {
         return counts
     }
 
+    /// Rendered pixels can drift by a unit or two through colour-space
+    /// conversion, so palette checks compare with a small tolerance.
+    private func isNear(_ key: String, _ rgba: RGBA, tolerance: Int = 3) -> Bool {
+        guard let value = Int(key, radix: 16) else { return false }
+        let channels = [16, 8, 0].map { (value >> $0) & 0xFF }
+        let expected = [rgba.red, rgba.green, rgba.blue].map { Int(($0 * 255).rounded()) }
+        return zip(channels, expected).allSatisfy { abs($0 - $1) <= tolerance }
+    }
+
+    private func count(near rgba: RGBA, in counts: [String: Int]) -> Int {
+        counts.reduce(0) { total, entry in total + (isNear(entry.key, rgba) ? entry.value : 0) }
+    }
+
     private func rgbKey(_ rgba: RGBA) -> String {
         String(
             format: "%02X%02X%02X",
@@ -107,10 +120,11 @@ final class RenderSnapshotTests: XCTestCase {
                     let counts = histogram(data)
                     XCTAssertGreaterThanOrEqual(counts.count, 3,
                                                 "\(tab) \(language) \(mode): screen looks blank or monochrome")
-                    let dominant = counts.max { $0.value < $1.value }?.key
-                    let paletteKeys = [rgbKey(palette.background), rgbKey(palette.surface)]
-                    XCTAssertTrue(paletteKeys.contains(dominant ?? ""),
-                                  "\(tab) \(language) \(mode): dominant \(dominant ?? "nil") not a palette surface")
+                    let dominant = counts.max { $0.value < $1.value }?.key ?? ""
+                    XCTAssertTrue(
+                        isNear(dominant, palette.background) || isNear(dominant, palette.surface),
+                        "\(tab) \(language) \(mode): dominant \(dominant) is not a palette surface"
+                    )
                 }
             }
         }
@@ -170,10 +184,12 @@ final class RenderSnapshotTests: XCTestCase {
             return counts.max { $0.value < $1.value }?.key
         }
 
-        let light = try dominant(for: .light)
-        let dark = try dominant(for: .dark)
-        XCTAssertEqual(light, rgbKey(NegativePalette.light.background))
-        XCTAssertEqual(dark, rgbKey(NegativePalette.dark.background))
+        let light = try XCTUnwrap(try dominant(for: .light))
+        let dark = try XCTUnwrap(try dominant(for: .dark))
+        XCTAssertTrue(isNear(light, NegativePalette.light.background),
+                      "light dominant \(light) should be the light background")
+        XCTAssertTrue(isNear(dark, NegativePalette.dark.background),
+                      "dark dominant \(dark) should be the dark background")
         XCTAssertNotEqual(light, dark)
     }
 
@@ -187,7 +203,9 @@ final class RenderSnapshotTests: XCTestCase {
             haptics: NoopHaptics()
         )
         let counts = histogram(try pixels(of: render(RootView(model: model, timer: timer))).data)
-        let primary = rgbKey(NegativePalette.light.primary)
-        XCTAssertGreaterThan(counts[primary] ?? 0, 0, "primary \(primary) was never painted")
+        XCTAssertGreaterThan(
+            count(near: NegativePalette.light.primary, in: counts), 0,
+            "primary \(rgbKey(NegativePalette.light.primary)) was never painted"
+        )
     }
 }
