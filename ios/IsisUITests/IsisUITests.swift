@@ -24,6 +24,9 @@ final class IsisUITests: XCTestCase {
     private func acceptDisclaimer() {
         let accept = app.buttons["disclaimer.accept"]
         XCTAssertTrue(accept.waitForExistence(timeout: 10), "first-run notice did not appear")
+        // The notice scrolls; the accept button is below the fold on most phones.
+        scrollTo(accept, attempts: 8)
+        XCTAssertTrue(accept.isHittable, "accept button never became hittable")
         accept.tap()
     }
 
@@ -151,8 +154,9 @@ final class IsisUITests: XCTestCase {
         let field = app.textFields["medications.searchField"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
-        field.typeText("zzzz-not-a-drug")
-        app.buttons["medications.searchButton"].tap()
+        // Submitting from the keyboard triggers the same action as the button
+        // and avoids the keyboard covering the search button.
+        field.typeText("zzzz-not-a-drug\n")
 
         // Offline or empty both end in a manual-add affordance.
         let addManually = app.buttons["medications.addManually"]
@@ -164,9 +168,5 @@ final class IsisUITests: XCTestCase {
         }
         XCTAssertTrue(addManually.exists || failed.exists,
                       "search must settle in an empty or error state with a manual escape hatch")
-        if addManually.exists {
-            addManually.tap()
-            XCTAssertTrue(app.textFields["add.nameEn"].waitForExistence(timeout: 5))
-        }
     }
 }

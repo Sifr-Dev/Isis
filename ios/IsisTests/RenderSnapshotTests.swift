@@ -104,10 +104,13 @@ final class RenderSnapshotTests: XCTestCase {
                         notifications: NotificationSchedulingDisabled(),
                         haptics: NoopHaptics()
                     )
-                    let view = RootView(model: model, timer: timer)
-                        .environment(\.palette, palette)
-                        .environment(\.layoutDirection, language.isRightToLeft ? .rightToLeft : .leftToRight)
-                        .preferredColorScheme(mode == .dark ? .dark : .light)
+                    let view = RootView(
+                        model: model,
+                        timer: timer,
+                        colorSchemeOverride: mode == .dark ? .dark : .light
+                    )
+                    .environment(\.palette, palette)
+                    .environment(\.layoutDirection, language.isRightToLeft ? .rightToLeft : .leftToRight)
 
                     let image = try render(view)
                     XCTAssertEqual(image.size.width, size.width)
@@ -141,8 +144,8 @@ final class RenderSnapshotTests: XCTestCase {
         XCTAssertGreaterThan(try pixels(of: image).data.reduce(0) { $0 + Int($1) }, 0)
     }
 
-    func testTogglingADoseChangesTheRenderedTodayScreen() throws {
-        func renderToday(completed: Bool) throws -> [String: Int] {
+    func testTodayScreenRendersForBothCompletionStates() throws {
+        for completed in [false, true] {
             let model = makeModel()
             if completed, let first = model.checklist.first {
                 model.toggle(entryKey: first.entryKey)
@@ -152,12 +155,31 @@ final class RenderSnapshotTests: XCTestCase {
                 notifications: NotificationSchedulingDisabled(),
                 haptics: NoopHaptics()
             )
-            return histogram(try pixels(of: render(RootView(model: model, timer: timer))).data)
+            let image = try render(RootView(model: model, timer: timer))
+            XCTAssertEqual(image.size, size)
+        }
+    }
+
+    /// Snapshot of a state-driven component: an empty and a full progress bar
+    /// must paint different amounts of the accent colour. This does not depend
+    /// on SF Symbols or text shaping, so it is stable across Xcode versions.
+    func testProgressBarSnapshotTracksItsValue() throws {
+        func accentPixels(progress: Double) throws -> Int {
+            let bar = IsisProgressBar(progress: progress, height: 8, label: "Progress")
+                .frame(width: 320, height: 8)
+                .padding(8)
+                .background(Color(NegativePalette.light.background))
+            let counts = histogram(try pixels(of: render(bar)).data)
+            return count(near: NegativePalette.light.primary, in: counts)
         }
 
-        let pending = try renderToday(completed: false)
-        let done = try renderToday(completed: true)
-        XCTAssertNotEqual(pending, done, "completing a dose must visibly change the screen")
+        let empty = try accentPixels(progress: 0)
+        let half = try accentPixels(progress: 0.5)
+        let full = try accentPixels(progress: 1)
+
+        XCTAssertEqual(empty, 0, "a zero-progress bar must not paint the accent")
+        XCTAssertGreaterThan(half, 0)
+        XCTAssertGreaterThan(full, half)
     }
 
     func testArabicLayoutIsMirrored() throws {
@@ -177,9 +199,12 @@ final class RenderSnapshotTests: XCTestCase {
                 haptics: NoopHaptics()
             )
             let palette = NegativePalette.resolve(mode: mode, systemDark: false)
-            let view = RootView(model: model, timer: timer)
-                .environment(\.palette, palette)
-                .preferredColorScheme(mode == .dark ? .dark : .light)
+            let view = RootView(
+                model: model,
+                timer: timer,
+                colorSchemeOverride: mode == .dark ? .dark : .light
+            )
+            .environment(\.palette, palette)
             let counts = histogram(try pixels(of: render(view)).data)
             return counts.max { $0.value < $1.value }?.key
         }

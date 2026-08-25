@@ -209,16 +209,21 @@ public final class AppModel: ObservableObject {
         repository.toggleEntryCompletion(entryKey, onDate: today)
         environment.haptics.timerCompleted()
         revision += 1
+        // iOS keeps the copy a repeating notification was created with, so the
+        // pending reminders must be re-armed when the checklist changes.
+        refreshSchedules()
     }
 
     public func resetToday() {
         repository.clearTodayChecklist(onDate: today)
         revision += 1
+        refreshSchedules()
     }
 
     public func completeSlotFromNotification(_ slot: DaySlot) {
         repository.markSlotCompleted(slot, onDate: today)
         revision += 1
+        refreshSchedules()
     }
 
     // MARK: - Medication actions
