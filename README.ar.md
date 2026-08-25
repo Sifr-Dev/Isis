@@ -219,6 +219,12 @@ app/src/main/java/com/isis/regimen/
 وتقليم السجل وتطبيع التذكيرات وجدولة التوقيت الصيفي وحساب العد التنازلي ونصوص
 الإشعارات ودوران JSON للنماذج.
 
+## الاختبارات
+
+تغطّي `app/src/test` ثبات المستودع والإنجاز لكل يوم، وانتهاء صلاحية الدورة، وتقليم
+سجل الإنجاز، وتطبيع التذكيرات، والجدولة عبر التوقيت الصيفي والمناطق الزمنية، وحساب
+العدّ التنازلي، ونصوص الإشعارات، ورحلات ذهاب وإياب لنماذج JSON.
+
 ## الإعدادات
 
 | الإعداد | الموضع | ملاحظات |
@@ -287,6 +293,26 @@ Java 17 لكنه يستخدم AGP 9.5.2 وGradle 9.6.0. أعد المحاولة 
 `.github/workflows/release.yml` لبناء `assembleRelease` و`bundleRelease`
 ونشر نسخة غير موقّعة مع ملف `SHA256SUMS`.
 
+## تطبيق iOS (SwiftUI)
+
+توجد نسخة SwiftUI أصلية بالعقد السلوكي نفسه في [`ios/`](ios/): أربع تبويبات
+(اليوم، والمؤقتات، والأدوية، والإعدادات)، وتنبيه المرة الأولى الطبي، والنصوص
+ثنائية اللغة بمرايا RTL، ومفكرة الأدوية من FDA/NLM، وعدّادات تنازلية بساعة الحائط
+مع إشعارات محلية. وهي مقسّمة إلى هدف تطبيق Xcode وحزمة Swift محمولة (`IsisDomain`
+و`IsisData` و`NegativeTheme`) تُبنى وتُختبر على Linux أيضًا.
+
+```bash
+cd ios/IsisCore && swift test        # النواة المحمولة (91 اختبارًا)
+cd ios && xcodebuild -project Isis.xcodeproj -scheme Isis \
+  -destination 'platform=iOS Simulator,name=iPhone 16' \
+  CODE_SIGNING_ALLOWED=NO test       # التطبيق واختبارات الواجهة (macOS)
+```
+
+تبني `.github/workflows/ios.yml` وتختبر دون توقيع على محاكي macOS، وتشغّل حزمة
+النواة على Linux. راجع [`ios/README.md`](ios/README.md) لمصفوفة تكافؤ الميزات
+وفروق المنصات: لا يوجد في iOS عدّ تنازلي أمامي غير محدود، وتُجدول تنبيهات الإكمال
+بدلًا من ذلك.
+
 ## القيود
 
 - البحث الدوائي يحتاج شبكة، ويعتمد على توفر صياغة واجهات FDA/NLM العامة.
@@ -300,7 +326,7 @@ Java 17 لكنه يستخدم AGP 9.5.2 وGradle 9.6.0. أعد المحاولة 
 
 ## الترخيص والروابط
 
-MIT — راجع [LICENSE](LICENSE).
+MIT، راجع [LICENSE](LICENSE).
 
 - المستودع: <https://github.com/Sifr-Dev/Isis>
 - الإصدارات: <https://github.com/Sifr-Dev/Isis/releases>

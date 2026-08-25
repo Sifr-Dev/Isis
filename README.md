@@ -5,6 +5,8 @@ topical regimen on schedule: a daily checklist, a bilingual drug-label reader,
 absorption and drying timers, and exact daily reminders. English and Arabic with
 full right-to-left layout.
 
+**English** | [العربية](README.ar.md)
+
 > **Not medical advice.** Isis is not a medical device and does not diagnose,
 > prescribe, or provide emergency care. Always follow your clinician and the
 > official product label. Do not start, stop, or change a dose because of this
