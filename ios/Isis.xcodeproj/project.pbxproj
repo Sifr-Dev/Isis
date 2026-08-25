@@ -27,6 +27,7 @@
 		1A0000000000000000000132 /* RenderSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000242 /* RenderSnapshotTests.swift */; };
 		1A0000000000000000000140 /* IsisUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000260 /* IsisUITests.swift */; };
 		1A0000000000000000000150 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000081 /* Assets.xcassets */; };
+		1A0000000000000000000093 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000090 /* InfoPlist.strings */; };
 		1A0000000000000000000120 /* IsisDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0000000000000000000071 /* IsisDomain */; };
 		1A0000000000000000000121 /* IsisData in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0000000000000000000072 /* IsisData */; };
 		1A0000000000000000000122 /* NegativeTheme in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0000000000000000000073 /* NegativeTheme */; };
@@ -120,6 +121,7 @@
 				1A0000000000000000000210 /* AddMedicationSheet.swift */,
 				1A0000000000000000000081 /* Assets.xcassets */,
 				1A0000000000000000000080 /* Info.plist */,
+				1A0000000000000000000090 /* InfoPlist.strings */,
 			);
 			path = IsisApp;
 			sourceTree = "<group>";
@@ -293,6 +295,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1A0000000000000000000150 /* Assets.xcassets in Resources */,
+				1A0000000000000000000093 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -657,6 +660,17 @@
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
+		};
+		1A0000000000000000000091 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		1A0000000000000000000092 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		1A0000000000000000000090 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				1A0000000000000000000091 /* en */,
+				1A0000000000000000000092 /* ar */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
 		};
 		1A0000000000000000000020 /* Isis.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Isis.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1A0000000000000000000021 /* IsisTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = IsisTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };

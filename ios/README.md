@@ -100,6 +100,7 @@ UIKit are Apple-only. Everything that can be verified off-device is in
 | 15/30/45m quick timers, three presets, 5–90m slider | `TodayView`, `TimersView` | Same ranges (slider step 5) |
 | Accessibility labels (`cd_*` strings) | `AppStrings.cd*`, applied to every control | Same labels, VoiceOver-tested |
 | System font scaling (`sp`) | `NegativeTypeScaling` + `.negativeFont` reads `dynamicTypeSize` | Equivalent; every screen is rendered at accessibility sizes in tests |
+| Localized app name (Isis / إيزيس) | `en.lproj` + `ar.lproj` `InfoPlist.strings`, `CFBundleLocalizations` | Same names; system permission prompts localize too |
 | Data excluded from platform backup | `FileKeyValueStore` sets `isExcludedFromBackup` | Same promise on iOS |
 | No accounts, analytics or telemetry | No such code or SDK; ephemeral URLSession, no cache | Same |
 
@@ -135,6 +136,13 @@ These cannot be verified by CI and are the honest gaps versus Android:
   Notification Service Extension would be needed to recompute at delivery time.
 - **Haptics.** The Android waveform pattern is replaced by the standard success
   notification haptic. The Settings toggle still gates it.
+- **Foreground completion.** The completion notification is armed for the
+  deadline and fires when the app is backgrounded or terminated. If the timer
+  finishes while Isis is visible, the pending alert is cancelled and the banner
+  plus haptic signal completion instead of posting a duplicate notification.
+- **Permission timing.** Android asks for notification permission at launch; iOS
+  asks after the first-run notice is accepted, so the prompt is contextual. A
+  denied state surfaces a hint and a deep link to iOS Settings.
 - **Background audio/vibration.** Neither platform is used; no background modes
   are declared, so App Review sees a timer that only runs while visible plus
   scheduled notifications.
