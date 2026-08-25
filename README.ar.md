@@ -1,3 +1,5 @@
+<div dir="rtl" align="right">
+
 # إيزيس — رفيق الجرعات السريري ثنائي اللغة
 
 إيزيس تطبيق أندرويد أصلي (native) للحفاظ على جدول دوائي شخصي وخطة استخدام
@@ -307,3 +309,5 @@ MIT — راجع [LICENSE](LICENSE).
 
 المؤلف: Mohamed Salahi
 `<264395179+mohamedsalahi@users.noreply.github.com>`
+
+</div>
