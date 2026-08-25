@@ -70,8 +70,7 @@ final class AppModelTests: XCTestCase {
 
     private let fixedNow = Date(timeIntervalSince1970: 1_796_000_000)
 
-    override func setUp() {
-        super.setUp()
+    private func makeSUT() {
         store = InMemoryKeyValueStore()
         notifications = RecordingNotifications()
         let environment = AppEnvironment(
@@ -87,6 +86,7 @@ final class AppModelTests: XCTestCase {
     // MARK: - Initial state
 
     func testInitialStateComesFromTheRepository() {
+        makeSUT()
         XCTAssertEqual(model.language, .en)
         XCTAssertEqual(model.themeMode, .system)
         XCTAssertFalse(model.disclaimerAccepted)
@@ -97,6 +97,7 @@ final class AppModelTests: XCTestCase {
     }
 
     func testAcceptingTheDisclaimerPersistsAndRequestsPermission() async {
+        makeSUT()
         model.acceptDisclaimer()
         XCTAssertTrue(model.disclaimerAccepted)
         XCTAssertTrue(model.repository.hasAcceptedDisclaimer())
@@ -107,6 +108,7 @@ final class AppModelTests: XCTestCase {
     }
 
     func testReopeningTheDisclaimerDoesNotRevokeAcceptance() {
+        makeSUT()
         model.acceptDisclaimer()
         model.reopenDisclaimer()
         XCTAssertFalse(model.disclaimerAccepted)
@@ -116,6 +118,7 @@ final class AppModelTests: XCTestCase {
     // MARK: - Checklist
 
     func testTogglingADoseUpdatesProgressAndPersists() {
+        makeSUT()
         let key = model.checklist.first!.entryKey
         let before = model.todayProgress
 
@@ -129,6 +132,7 @@ final class AppModelTests: XCTestCase {
     }
 
     func testResetTodayClearsEveryCompletion() {
+        makeSUT()
         model.checklist.prefix(3).forEach { model.toggle(entryKey: $0.entryKey) }
         XCTAssertGreaterThan(model.todayProgress.completed, 0)
         model.resetToday()
@@ -136,6 +140,7 @@ final class AppModelTests: XCTestCase {
     }
 
     func testNotificationActionCompletesTheSlot() {
+        makeSUT()
         model.completeSlotFromNotification(.morning)
         let morning = model.checklist.filter { $0.slot == .morning && !$0.isCourseExpired }
         XCTAssertFalse(morning.isEmpty)
@@ -145,6 +150,7 @@ final class AppModelTests: XCTestCase {
     // MARK: - Medication editing
 
     func testSavingAMedicationAddsItAndReturnsToToday() {
+        makeSUT()
         let item = MedicationItem(
             id: "user_test",
             nameEn: "Test Drug",
@@ -169,6 +175,7 @@ final class AppModelTests: XCTestCase {
     }
 
     func testRemovingAMedicationClearsItFromTheChecklist() {
+        makeSUT()
         model.removeMedication("gapzy_lotion")
         XCTAssertFalse(model.medications.contains { $0.id == "gapzy_lotion" })
         XCTAssertFalse(model.checklist.contains { $0.medication.id == "gapzy_lotion" })
@@ -177,6 +184,7 @@ final class AppModelTests: XCTestCase {
     // MARK: - Language and theme
 
     func testLanguageTogglePersistsAndReRegistersNotifications() {
+        makeSUT()
         model.toggleLanguage()
         XCTAssertEqual(model.language, .ar)
         XCTAssertTrue(model.isRightToLeft)
@@ -185,6 +193,7 @@ final class AppModelTests: XCTestCase {
     }
 
     func testThemeCyclesThroughSystemLightDark() {
+        makeSUT()
         XCTAssertEqual(model.themeMode, .system)
         model.cycleTheme()
         XCTAssertEqual(model.themeMode, .light)
@@ -198,6 +207,7 @@ final class AppModelTests: XCTestCase {
     // MARK: - Reminders
 
     func testSavingAReminderPersistsAndReschedules() {
+        makeSUT()
         model.saveReminder(ReminderConfig(slot: .morning, hour: 6, minute: 15, enabled: true))
         let saved = model.reminders.first { $0.slot == .morning }
         XCTAssertEqual(saved?.hour, 6)
@@ -206,11 +216,13 @@ final class AppModelTests: XCTestCase {
     }
 
     func testDisabledReminderIsScheduledAsDisabled() {
+        makeSUT()
         model.saveReminder(ReminderConfig(slot: .night, hour: 22, minute: 0, enabled: false))
         XCTAssertEqual(notifications.slotCalls.last { $0.slot == .night }?.enabled, false)
     }
 
     func testReminderNamesShowOnlyActiveUncompletedDoses() {
+        makeSUT()
         model.refreshSchedules()
         let morning = notifications.slotCalls.first { $0.slot == .morning }
         XCTAssertEqual(morning?.names.count, 3, "Performa, Gapzy and Fusi-Zon are all morning doses")
@@ -225,6 +237,7 @@ final class AppModelTests: XCTestCase {
     }
 
     func testVibrationPreferencePersists() {
+        makeSUT()
         model.setVibrationEnabled(false)
         XCTAssertFalse(model.vibrationEnabled)
         XCTAssertFalse(model.repository.isVibrationEnabled())
@@ -233,6 +246,7 @@ final class AppModelTests: XCTestCase {
     // MARK: - Search
 
     func testSuccessfulSearchShowsResults() async {
+        makeSUT()
         let hit = DrugSearchResult(
             id: "fda_1",
             titleEn: "Finastura (Finasteride)",
@@ -264,6 +278,7 @@ final class AppModelTests: XCTestCase {
     }
 
     func testEmptySearchResultShowsTheEmptyState() async {
+        makeSUT()
         let environment = AppEnvironment(
             repository: RegimenRepository(store: InMemoryKeyValueStore(), today: { LocalDate.from(self.fixedNow, in: .current) }),
             search: StubDrugSearch(results: []),
@@ -279,6 +294,7 @@ final class AppModelTests: XCTestCase {
     }
 
     func testFailedSearchShowsTheErrorState() async {
+        makeSUT()
         let environment = AppEnvironment(
             repository: RegimenRepository(store: InMemoryKeyValueStore(), today: { LocalDate.from(self.fixedNow, in: .current) }),
             search: StubDrugSearch(results: [], error: .network("offline")),
@@ -294,12 +310,14 @@ final class AppModelTests: XCTestCase {
     }
 
     func testBlankSearchDoesNothing() {
+        makeSUT()
         model.searchQuery = "   "
         model.submitSearch()
         XCTAssertEqual(model.searchPhase, .idle)
     }
 
     func testClearingSearchResetsTheFieldAndPhase() async {
+        makeSUT()
         model.searchQuery = "finasteride"
         model.submitSearch()
         await waitUntil { model.searchPhase != .loading }
@@ -311,6 +329,7 @@ final class AppModelTests: XCTestCase {
     // MARK: - Journal and add-sheet routing
 
     func testJournalFromSearchCanAddToRegimen() {
+        makeSUT()
         let hit = DrugSearchResult(
             id: "fda_1",
             titleEn: "Finastura",
@@ -333,12 +352,14 @@ final class AppModelTests: XCTestCase {
     }
 
     func testJournalFromSavedMedicationCannotBeReAdded() {
+        makeSUT()
         let medication = model.medications.first!
         model.openJournal(for: medication)
         XCTAssertEqual(model.journal?.canAddToRegimen, false)
     }
 
     func testCustomAddDraftIsEmptyAndDefaultsToOral() {
+        makeSUT()
         model.startAddingCustomMedication()
         XCTAssertEqual(model.addDraft?.nameEn, "")
         XCTAssertEqual(model.addDraft?.suggestedZone, .oral)

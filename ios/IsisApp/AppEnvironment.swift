@@ -35,7 +35,9 @@ public final class AppEnvironment {
 
     /// The production composition. `-isis-ui-test` switches to an ephemeral store
     /// and disables the notification permission prompt so XCUITest never blocks
-    /// on a system alert.
+    /// on a system alert. Explicitly main-actor isolated: static members of a
+    /// `@MainActor` type are not implicitly isolated.
+    @MainActor
     public static func live() -> AppEnvironment {
         let arguments = ProcessInfo.processInfo.arguments
         let uiTesting = arguments.contains("-isis-ui-test")
@@ -46,7 +48,7 @@ public final class AppEnvironment {
 
         return AppEnvironment(
             repository: RegimenRepository(store: store),
-            search: LiveDrugSearch(),
+            search: LiveDrugSearch(session: .isisDefault),
             notifications: uiTesting ? NotificationSchedulingDisabled() : UserNotificationScheduler(),
             haptics: UIKitHaptics(),
             isUITesting: uiTesting
@@ -54,6 +56,7 @@ public final class AppEnvironment {
     }
 
     /// Deterministic environment for tests and previews.
+    @MainActor
     public static func preview(
         store: KeyValueStore = InMemoryKeyValueStore(),
         search: DrugSearching = StubDrugSearch(results: []),
@@ -81,7 +84,7 @@ public protocol DrugSearching: Sendable {
 public struct LiveDrugSearch: DrugSearching {
     private let session: URLSession
 
-    public init(session: URLSession = .isisDefault) {
+    public init(session: URLSession) {
         self.session = session
     }
 
