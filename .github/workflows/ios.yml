@@ -1,0 +1,102 @@
+name: Isis iOS
+
+on:
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+  pull_request:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core-linux:
+    name: Portable core (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Swift
+        uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.0"
+
+      - name: Test the portable IsisCore package
+        working-directory: ios/IsisCore
+        run: swift test --parallel
+
+  ios-macos:
+    name: Build and test on the iOS Simulator
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Select the newest installed Xcode
+        run: |
+          set -euo pipefail
+          LATEST="$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -n 1)"
+          if [ -n "${LATEST}" ]; then
+            sudo xcode-select -s "${LATEST}/Contents/Developer"
+          fi
+          xcodebuild -version
+          xcrun simctl list runtimes | tail -n 5
+
+      - name: Pick an available simulator
+        id: simulator
+        run: |
+          set -euo pipefail
+          DESTINATION=""
+          for NAME in "iPhone 16 Pro" "iPhone 16" "iPhone 15 Pro" "iPhone 15"; do
+            if xcrun simctl list devices available | grep -q "${NAME} ("; then
+              DESTINATION="platform=iOS Simulator,name=${NAME}"
+              break
+            fi
+          done
+          if [ -z "${DESTINATION}" ]; then
+            echo "No known iPhone simulator found" >&2
+            xcrun simctl list devices available >&2
+            exit 1
+          fi
+          echo "destination=${DESTINATION}" >> "${GITHUB_OUTPUT}"
+          echo "Using ${DESTINATION}"
+
+      - name: Build and test without code signing
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Isis.xcodeproj \
+            -scheme Isis \
+            -configuration Debug \
+            -destination "${{ steps.simulator.outputs.destination }}" \
+            -derivedDataPath build/DerivedData \
+            -resultBundlePath build/Isis.xcresult \
+            -parallel-testing-enabled NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            test
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: Isis-ios-test-results
+          path: ios/build/Isis.xcresult
+          if-no-files-found: warn
+          retention-days: 14
