@@ -1,0 +1,26 @@
+# Project-local Swift toolchain installed by scripts/install-swift-linux.sh.
+# It is ~4.6 GB of host-specific binaries and must never be committed.
+.toolchain/
+
+# Swift Package Manager build output
+**/.build/
+**/.swiftpm/
+Package.resolved.orig
+
+# Xcode build products and per-user state
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+**/xcuserdata/
+
+# Xcode/Swift diagnostics
+*.dSYM
+*.dSYM.zip
+*.ipa
+*.dSYM
+*.xcarchive
+
+# Test reports produced locally
+TestResults/
+*.xcresult

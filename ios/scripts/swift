@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Run the project-local Swift toolchain on this Linux host.
+#
+# Arch Linux ships only the wide ncurses library (libncursesw.so.6) while the
+# upstream Swift Linux toolchain links libncurses.so.6. A private symlink shim in
+# .toolchain/libshim supplies the expected soname without touching system paths.
+#
+# macOS does not need any of this; Xcode's toolchain is used directly there.
+set -euo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+toolchain="$here/.toolchain/current"
+
+if [ ! -x "$toolchain/usr/bin/swift" ]; then
+  echo "Project-local Swift toolchain not found at $toolchain" >&2
+  echo "Install it with: ios/scripts/install-swift-linux.sh" >&2
+  exit 1
+fi
+
+export PATH="$toolchain/usr/bin:$PATH"
+export LD_LIBRARY_PATH="$here/.toolchain/libshim${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec swift "$@"
