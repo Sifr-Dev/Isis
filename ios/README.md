@@ -165,5 +165,5 @@ explicit drug search, which sends the query term to `api.fda.gov` and
 
 ## License
 
-MIT — see the repository [LICENSE](../LICENSE). Author: Mohamed Salahi
+MIT — see the repository [LICENSE](../LICENSE). Author: Mohamed Salahy
 `<264395179+mohamedsalahi@users.noreply.github.com>`.

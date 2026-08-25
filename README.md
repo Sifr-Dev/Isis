@@ -1,20 +1,18 @@
-# Isis — Bilingual Clinical Regimen Companion
+# Isis
 
-Isis is a native Android app for keeping a personal medication and topical
-regimen on schedule. It combines a daily checklist, bilingual drug-label reader,
-absorption/drying countdown timers, and exact daily reminders in one offline-first
-package.
-
-<p>
-  <a href="README.ar.md"><img alt="Negative" src="assets/negative-mark.svg" width="34" height="34"></a>
-  <br>
-  <sub><strong>Negative</strong> · portfolio mark · <a href="README.ar.md">العربية</a> · <strong>English</strong></sub>
-</p>
+An offline-first app for Android and iOS that keeps a personal medication and
+topical regimen on schedule: a daily checklist, a bilingual drug-label reader,
+absorption and drying timers, and exact daily reminders. English and Arabic with
+full right-to-left layout.
 
 > **Not medical advice.** Isis is not a medical device and does not diagnose,
 > prescribe, or provide emergency care. Always follow your clinician and the
 > official product label. Do not start, stop, or change a dose because of this
 > app. For a medical emergency, contact local emergency services.
+
+Requires Android 8.0 (API 26) or newer, and iOS 17 or newer. The Android app
+builds with the JDK and Android SDK below; the Swift app builds with Xcode on
+macOS.
 
 ## Features
 
@@ -50,7 +48,7 @@ data is included in those requests. See `app/src/main/res/xml/data_extraction_ru
 
 ## Requirements
 
-Verified against the current installed toolchain:
+Built with:
 
 | Component | Version |
 | --- | --- |
@@ -147,4 +145,4 @@ foreground countdown; completion alerts are scheduled instead).
 
 MIT — see [LICENSE](LICENSE).
 
-Author: Mohamed Salahi `<264395179+mohamedsalahi@users.noreply.github.com>`
+Author: Mohamed Salahy `<264395179+mohamedsalahi@users.noreply.github.com>`
