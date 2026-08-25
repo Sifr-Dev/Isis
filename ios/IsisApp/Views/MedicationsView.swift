@@ -38,17 +38,17 @@ public struct MedicationsView: View {
         PanelCard {
             VStack(alignment: .leading, spacing: NegativeSpacing.s) {
                 Text(copy.searchTitle)
-                    .font(.negative(NegativeTypography.titleMedium))
+                    .negativeFont(NegativeTypography.titleMedium)
                     .foregroundStyle(Color(palette.textPrimary))
                     .accessibilityAddTraits(.isHeader)
 
                 Text(copy.searchSubtitle)
-                    .font(.negative(NegativeTypography.bodySmall))
+                    .negativeFont(NegativeTypography.bodySmall)
                     .foregroundStyle(Color(palette.textSecondary))
 
                 HStack(spacing: NegativeSpacing.m) {
                     TextField(copy.searchPlaceholder, text: $model.searchQuery)
-                        .font(.negative(NegativeTypography.bodySmall))
+                        .negativeFont(NegativeTypography.bodySmall)
                         .foregroundStyle(Color(palette.textPrimary))
                         .submitLabel(.search)
                         .onSubmit { model.submitSearch() }
@@ -101,7 +101,7 @@ public struct MedicationsView: View {
                                 model.submitSearch()
                             } label: {
                                 Text(suggestion)
-                                    .font(.negative(NegativeTypography.labelSmall))
+                                    .negativeFont(NegativeTypography.labelSmall)
                                     .foregroundStyle(Color(palette.textPrimary))
                                     .padding(.horizontal, 9)
                                     .padding(.vertical, 5)
@@ -133,7 +133,7 @@ public struct MedicationsView: View {
             HStack(spacing: NegativeSpacing.l) {
                 ProgressView()
                 Text(copy.searching)
-                    .font(.negative(NegativeTypography.bodySmall))
+                    .negativeFont(NegativeTypography.bodySmall)
                     .foregroundStyle(Color(palette.textSecondary))
             }
             .frame(maxWidth: .infinity)
@@ -148,7 +148,7 @@ public struct MedicationsView: View {
             PanelCard {
                 HStack(spacing: NegativeSpacing.m) {
                     Text(copy.noSearchResults(query))
-                        .font(.negative(NegativeTypography.bodySmall))
+                        .negativeFont(NegativeTypography.bodySmall)
                         .foregroundStyle(Color(palette.textSecondary))
                     Spacer(minLength: 0)
                     SecondaryButton(copy.addManually) {
@@ -177,7 +177,7 @@ public struct MedicationsView: View {
         VStack(alignment: .leading, spacing: NegativeSpacing.xl) {
             HStack {
                 Text(copy.activeRegimenCount(model.medications.count))
-                    .font(.negative(NegativeTypography.titleMedium))
+                    .negativeFont(NegativeTypography.titleMedium)
                     .foregroundStyle(Color(palette.textPrimary))
                     .accessibilityIdentifier("medications.count")
                 Spacer()
@@ -214,16 +214,16 @@ struct SearchResultCard: View {
         PanelCard(border: Color(palette.primary).opacity(0.45)) {
             VStack(alignment: .leading, spacing: NegativeSpacing.xs) {
                 Text(hit.monograph.sourceAuthority)
-                    .font(.negative(NegativeTypography.labelSmall))
+                    .negativeFont(NegativeTypography.labelSmall)
                     .foregroundStyle(Color(palette.primary))
 
                 Text(hit.title(copy.language))
-                    .font(.negative(NegativeTypography.titleMedium))
+                    .negativeFont(NegativeTypography.titleMedium)
                     .foregroundStyle(Color(palette.textPrimary))
 
                 if !hit.pharmClass.isEmpty {
                     Text(hit.pharmClass)
-                        .font(.negative(NegativeTypography.bodySmall))
+                        .negativeFont(NegativeTypography.bodySmall)
                         .foregroundStyle(Color(palette.textSecondary))
                 }
 
@@ -237,7 +237,7 @@ struct SearchResultCard: View {
 
                 if copy.language == .ar && !hit.monograph.arabicOverview.isEmpty {
                     Text(hit.monograph.arabicOverview)
-                        .font(.negative(NegativeTypography.bodySmall))
+                        .negativeFont(NegativeTypography.bodySmall)
                         .foregroundStyle(Color(palette.textPrimary))
                         .padding(.top, NegativeSpacing.xs)
                 }
@@ -280,10 +280,10 @@ struct SavedMedicationCard: View {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(medication.displayName(copy.language))
-                            .font(.negative(NegativeTypography.titleMedium))
+                            .negativeFont(NegativeTypography.titleMedium)
                             .foregroundStyle(Color(palette.textPrimary))
                         Text("\(medication.genericName) • \(medication.displayDose(copy.language))")
-                            .font(.negative(NegativeTypography.bodySmall))
+                            .negativeFont(NegativeTypography.bodySmall)
                             .foregroundStyle(Color(palette.textSecondary))
                     }
                     Spacer(minLength: 0)
@@ -306,7 +306,7 @@ struct SavedMedicationCard: View {
                     Button(action: onReadJournal) {
                         HStack(spacing: NegativeSpacing.xs) {
                             Image(systemName: "book.closed").font(.system(size: 13))
-                            Text(copy.fullJournal).font(.negative(NegativeTypography.labelMedium))
+                            Text(copy.fullJournal).negativeFont(NegativeTypography.labelMedium)
                         }
                         .foregroundStyle(Color(palette.textPrimary))
                     }

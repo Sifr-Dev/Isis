@@ -91,10 +91,10 @@ public struct JournalSheet: View {
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(mono.sourceAuthority)
-                                .font(.negative(NegativeTypography.labelSmall))
+                                .negativeFont(NegativeTypography.labelSmall)
                                 .foregroundStyle(Color(palette.primary))
                             Text(title)
-                                .font(.negative(NegativeTypography.titleLarge))
+                                .negativeFont(NegativeTypography.titleLarge)
                                 .foregroundStyle(Color(palette.textPrimary))
                                 .accessibilityIdentifier("journal.title")
                         }
@@ -103,7 +103,7 @@ public struct JournalSheet: View {
                             journalLanguage = journalLanguage == .en ? .ar : .en
                         } label: {
                             Text(journalCopy.journalLanguageToggle)
-                                .font(.negative(NegativeTypography.labelMedium))
+                                .negativeFont(NegativeTypography.labelMedium)
                                 .foregroundStyle(Color(palette.textPrimary))
                                 .padding(.horizontal, NegativeSpacing.l)
                                 .padding(.vertical, NegativeSpacing.s)
@@ -132,7 +132,7 @@ public struct JournalSheet: View {
                             .font(.system(size: 14))
                             .foregroundStyle(Color(palette.textSecondary))
                         TextField(journalCopy.journalFilterPlaceholder, text: $filter)
-                            .font(.negative(NegativeTypography.bodySmall))
+                            .negativeFont(NegativeTypography.bodySmall)
                             .foregroundStyle(Color(palette.textPrimary))
                             .accessibilityIdentifier("journal.filter")
                         if !filter.isEmpty {
@@ -167,17 +167,17 @@ public struct JournalSheet: View {
 
                     if filteredSections.isEmpty {
                         Text(journalCopy.journalNoMatches)
-                            .font(.negative(NegativeTypography.bodySmall))
+                            .negativeFont(NegativeTypography.bodySmall)
                             .foregroundStyle(Color(palette.textSecondary))
                             .accessibilityIdentifier("journal.noMatches")
                     } else {
                         ForEach(filteredSections) { section in
                             VStack(alignment: .leading, spacing: NegativeSpacing.xs) {
                                 Text(section.heading)
-                                    .font(.negative(NegativeTypography.titleMedium))
+                                    .negativeFont(NegativeTypography.titleMedium)
                                     .foregroundStyle(Color(palette.primary))
                                 Text(section.body)
-                                    .font(.negative(NegativeTypography.bodyMedium))
+                                    .negativeFont(NegativeTypography.bodyMedium)
                                     .foregroundStyle(Color(palette.textPrimary))
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)

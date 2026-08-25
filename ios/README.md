@@ -99,6 +99,7 @@ UIKit are Apple-only. Everything that can be verified off-device is in
 | Add-medication sheet with validation and fallbacks | `AddMedicationSheet` | Same fallbacks (dose, names, instructions) |
 | 15/30/45m quick timers, three presets, 5–90m slider | `TodayView`, `TimersView` | Same ranges (slider step 5) |
 | Accessibility labels (`cd_*` strings) | `AppStrings.cd*`, applied to every control | Same labels, VoiceOver-tested |
+| System font scaling (`sp`) | `NegativeTypeScaling` + `.negativeFont` reads `dynamicTypeSize` | Equivalent; every screen is rendered at accessibility sizes in tests |
 | Data excluded from platform backup | `FileKeyValueStore` sets `isExcludedFromBackup` | Same promise on iOS |
 | No accounts, analytics or telemetry | No such code or SDK; ephemeral URLSession, no cache | Same |
 
@@ -143,7 +144,7 @@ These cannot be verified by CI and are the honest gaps versus Android:
 | Level | What it proves | Where |
 | --- | --- | --- |
 | Linux, verified locally | Domain, repository, reminder/timer math, drug-search parsing, palette contrast and copy parity compile and pass (`swift test`, 88 tests) | `IsisCore/Tests` |
-| Hosted macOS CI | The Xcode project builds, the app links the local package, unit/render/snapshot tests and XCUITest flows pass on an iOS simulator, unsigned | `.github/workflows/ios.yml` |
+| Hosted macOS CI | The Xcode project builds, the app links the local package, 38 unit/render/snapshot tests and 8 XCUITest flows pass on an iOS simulator, unsigned | `.github/workflows/ios.yml` |
 | Device-only | Notification delivery timing, lock-screen presentation, real haptics, VoiceOver speech | Manual |
 
 ## Privacy

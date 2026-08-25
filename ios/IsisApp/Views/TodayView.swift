@@ -62,7 +62,7 @@ public struct TodayView: View {
                     } label: {
                         HStack(spacing: NegativeSpacing.xs) {
                             Image(systemName: "arrow.clockwise").font(.system(size: 12, weight: .medium))
-                            Text(copy.resetToday).font(.negative(NegativeTypography.labelMedium))
+                            Text(copy.resetToday).negativeFont(NegativeTypography.labelMedium)
                         }
                         .foregroundStyle(Color(palette.textSecondary))
                     }
@@ -84,10 +84,10 @@ public struct TodayView: View {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(copy.todayProgressTitle)
-                            .font(.negative(NegativeTypography.labelMedium))
+                            .negativeFont(NegativeTypography.labelMedium)
                             .foregroundStyle(Color(palette.textSecondary))
                         Text("\(progress.completed) / \(progress.total)")
-                            .font(.negative(NegativeTypography.titleLarge))
+                            .negativeFont(NegativeTypography.titleLarge)
                             .monospacedDigit()
                             .foregroundStyle(Color(palette.textPrimary))
                             // Interpolated numbers otherwise surface as an
@@ -111,7 +111,7 @@ public struct TodayView: View {
                                 )
                             } label: {
                                 Text("\(minutes)m")
-                                    .font(.negative(NegativeTypography.labelMedium))
+                                    .negativeFont(NegativeTypography.labelMedium)
                                     .monospacedDigit()
                                     .foregroundStyle(Color(palette.textPrimary))
                                     .padding(.horizontal, NegativeSpacing.l)
@@ -150,10 +150,10 @@ public struct TodayView: View {
         PanelCard {
             VStack(alignment: .leading, spacing: NegativeSpacing.s) {
                 Text(copy.emptyTodayTitle)
-                    .font(.negative(NegativeTypography.titleMedium))
+                    .negativeFont(NegativeTypography.titleMedium)
                     .foregroundStyle(Color(palette.textPrimary))
                 Text(copy.emptyTodayBody)
-                    .font(.negative(NegativeTypography.bodySmall))
+                    .negativeFont(NegativeTypography.bodySmall)
                     .foregroundStyle(Color(palette.textSecondary))
                 SecondaryButton(copy.emptyTodayAction, icon: "plus") {
                     model.tab = .medications
@@ -175,7 +175,7 @@ public struct TodayView: View {
             Spacer()
             if let reminder, reminder.enabled {
                 Text(reminder.timeLabel)
-                    .font(.negative(NegativeTypography.labelSmall))
+                    .negativeFont(NegativeTypography.labelSmall)
                     .monospacedDigit()
                     .foregroundStyle(Color(palette.textSecondary))
             }
@@ -230,7 +230,7 @@ struct DoseCard: View {
             VStack(alignment: .leading, spacing: NegativeSpacing.m) {
                 HStack(alignment: .top) {
                     Text(med.displayName(copy.language))
-                        .font(.negative(NegativeTypography.titleMedium))
+                        .negativeFont(NegativeTypography.titleMedium)
                         .strikethrough(entry.isCompleted || entry.isCourseExpired)
                         .foregroundStyle(Color(entry.isCompleted ? palette.textSecondary : palette.textPrimary))
                         .accessibilityIdentifier("today.doseName.\(entry.entryKey)")
@@ -255,18 +255,18 @@ struct DoseCard: View {
 
                 if entry.isCourseExpired {
                     Text(copy.courseLimitReached(med.maxDays ?? 0))
-                        .font(.negative(NegativeTypography.bodySmall))
+                        .negativeFont(NegativeTypography.bodySmall)
                         .fontWeight(.semibold)
                         .foregroundStyle(Color(palette.danger))
                 } else {
                     Text(med.displayInstructions(copy.language))
-                        .font(.negative(NegativeTypography.bodySmall))
+                        .negativeFont(NegativeTypography.bodySmall)
                         .foregroundStyle(Color(palette.textSecondary))
 
                     let safety = med.displaySafetyNote(copy.language)
                     if !safety.isEmpty {
                         Text(safety)
-                            .font(.negative(NegativeTypography.labelSmall))
+                            .negativeFont(NegativeTypography.labelSmall)
                             .foregroundStyle(Color(palette.amber))
                     }
 

@@ -120,7 +120,7 @@ portable Swift package (`IsisDomain`, `IsisData`, `NegativeTheme`) that also
 builds and tests on Linux.
 
 ```bash
-cd ios/IsisCore && swift test        # portable core (88 tests)
+cd ios/IsisCore && swift test        # portable core (91 tests)
 cd ios && xcodebuild -project Isis.xcodeproj -scheme Isis \
   -destination 'platform=iOS Simulator,name=iPhone 16' \
   CODE_SIGNING_ALLOWED=NO test       # app + UI tests (macOS)

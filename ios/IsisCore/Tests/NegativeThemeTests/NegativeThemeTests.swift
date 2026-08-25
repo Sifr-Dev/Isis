@@ -113,6 +113,35 @@ final class NegativeThemeTests: XCTestCase {
         XCTAssertEqual(radii, radii.sorted())
     }
 
+    // MARK: - Dynamic Type
+
+    func testScaleFactorsAreMonotonicAndDefaultToTheAndroidSizes() {
+        let factors = NegativeDynamicType.allCases.map(NegativeTypeScaling.factor(for:))
+        XCTAssertEqual(factors, factors.sorted())
+        XCTAssertEqual(NegativeTypeScaling.factor(for: .large), 1.0)
+        for size in NegativeDynamicType.allCases where size.isAccessibilitySize {
+            XCTAssertGreaterThanOrEqual(NegativeTypeScaling.factor(for: size), 1.6,
+                                        "accessibility sizes must be materially larger")
+        }
+    }
+
+    func testEveryTokenScalesWithoutLosingItsWeightOrRatio() {
+        let factor = NegativeTypeScaling.factor(for: .accessibility3)
+        for (name, style) in NegativeTypography.all {
+            let scaled = style.scaled(by: factor)
+            XCTAssertEqual(scaled.weight, style.weight, name)
+            XCTAssertEqual(scaled.size, style.size * factor, accuracy: 0.0001, name)
+            XCTAssertEqual(scaled.lineHeight, style.lineHeight * factor, accuracy: 0.0001, name)
+            XCTAssertLessThan(scaled.size, scaled.lineHeight, "\(name) keeps a positive leading")
+        }
+    }
+
+    func testAccessibilitySizesAreFlagged() {
+        XCTAssertFalse(NegativeDynamicType.large.isAccessibilitySize)
+        XCTAssertTrue(NegativeDynamicType.accessibility1.isAccessibilitySize)
+        XCTAssertTrue(NegativeDynamicType.accessibility5.isAccessibilitySize)
+    }
+
     // MARK: - Palette parity with the Android source
 
     /// Guards the ported tokens against accidental edits: these are the exact

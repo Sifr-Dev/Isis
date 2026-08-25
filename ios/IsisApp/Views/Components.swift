@@ -39,6 +39,58 @@ public extension Font {
     }
 }
 
+extension DynamicTypeSize {
+    /// Bridges the SwiftUI category to the platform-neutral theme enum.
+    var negative: NegativeDynamicType {
+        switch self {
+        case .xSmall: return .xSmall
+        case .small: return .small
+        case .medium: return .medium
+        case .large: return .large
+        case .xLarge: return .xLarge
+        case .xxLarge: return .xxLarge
+        case .xxxLarge: return .xxxLarge
+        case .accessibility1: return .accessibility1
+        case .accessibility2: return .accessibility2
+        case .accessibility3: return .accessibility3
+        case .accessibility4: return .accessibility4
+        case .accessibility5: return .accessibility5
+        @unknown default: return .large
+        }
+    }
+}
+
+/// Applies a Negative type token scaled by the user's Dynamic Type setting.
+public struct NegativeFontModifier: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    private let style: NegativeTypeStyle
+    private let monospaced: Bool
+
+    public init(style: NegativeTypeStyle, monospaced: Bool) {
+        self.style = style
+        self.monospaced = monospaced
+    }
+
+    public func body(content: Content) -> some View {
+        let scaled = style.scaled(by: NegativeTypeScaling.factor(for: dynamicTypeSize.negative))
+        return content.font(
+            .system(
+                size: scaled.size,
+                weight: style.weight.swiftUI,
+                design: monospaced ? .monospaced : .default
+            )
+        )
+    }
+}
+
+public extension View {
+    /// Preferred over `.negativeFont(...)` in screens: it reads the Dynamic
+    /// Type environment, so text grows for Larger Text users.
+    func negativeFont(_ style: NegativeTypeStyle, monospaced: Bool = false) -> some View {
+        modifier(NegativeFontModifier(style: style, monospaced: monospaced))
+    }
+}
+
 extension NegativeFontWeight {
     var swiftUI: Font.Weight {
         switch self {
@@ -92,7 +144,7 @@ public struct PillTag: View {
 
     public var body: some View {
         Text(text)
-            .font(.negative(NegativeTypography.labelSmall))
+            .negativeFont(NegativeTypography.labelSmall)
             .foregroundStyle(Color(palette.textSecondary))
             .padding(.horizontal, 7)
             .padding(.vertical, 2)
@@ -115,7 +167,7 @@ public struct SectionHeader: View {
 
     public var body: some View {
         Text(title)
-            .font(.negative(NegativeTypography.labelMedium))
+            .negativeFont(NegativeTypography.labelMedium)
             .foregroundStyle(Color(palette.textSecondary))
             .textCase(.uppercase)
             .accessibilityAddTraits(.isHeader)
@@ -171,7 +223,7 @@ public struct ChoiceChip: View {
     public var body: some View {
         Button(action: action) {
             Text(label)
-                .font(.negative(NegativeTypography.labelSmall))
+                .negativeFont(NegativeTypography.labelSmall)
                 .foregroundStyle(Color(isSelected ? palette.primary : palette.textPrimary))
                 .padding(.horizontal, NegativeSpacing.l)
                 .padding(.vertical, NegativeSpacing.s)
@@ -207,7 +259,7 @@ public struct PrimaryButton: View {
                 if let icon {
                     Image(systemName: icon).font(.system(size: 15, weight: .semibold))
                 }
-                Text(title).font(.negative(NegativeTypography.labelMedium))
+                Text(title).negativeFont(NegativeTypography.labelMedium)
             }
             .foregroundStyle(Color(palette.onPrimary))
             .frame(maxWidth: .infinity)
@@ -237,7 +289,7 @@ public struct SecondaryButton: View {
                 if let icon {
                     Image(systemName: icon).font(.system(size: 14, weight: .medium))
                 }
-                Text(title).font(.negative(NegativeTypography.labelMedium))
+                Text(title).negativeFont(NegativeTypography.labelMedium)
             }
             .foregroundStyle(Color(palette.textPrimary))
             .padding(.horizontal, NegativeSpacing.xl)
@@ -295,7 +347,7 @@ public struct FieldLabel: View {
 
     public var body: some View {
         Text(text)
-            .font(.negative(NegativeTypography.labelMedium))
+            .negativeFont(NegativeTypography.labelMedium)
             .foregroundStyle(Color(palette.textSecondary))
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -320,7 +372,7 @@ public struct IsisTextField: View {
 
     public var body: some View {
         TextField(placeholder, text: $text, axis: axis)
-            .font(.negative(NegativeTypography.bodySmall))
+            .negativeFont(NegativeTypography.bodySmall)
             .foregroundStyle(Color(palette.textPrimary))
             .padding(.horizontal, NegativeSpacing.l)
             .padding(.vertical, NegativeSpacing.m)
@@ -344,7 +396,7 @@ public struct ErrorBanner: View {
 
     public var body: some View {
         Text(text)
-            .font(.negative(NegativeTypography.bodySmall))
+            .negativeFont(NegativeTypography.bodySmall)
             .foregroundStyle(Color(palette.danger))
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(NegativeSpacing.xl)

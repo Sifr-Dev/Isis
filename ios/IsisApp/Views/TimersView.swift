@@ -55,12 +55,12 @@ public struct TimersView: View {
             VStack(alignment: .leading, spacing: NegativeSpacing.xl) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(copy.timersTitle)
-                        .font(.negative(NegativeTypography.titleLarge))
+                        .negativeFont(NegativeTypography.titleLarge)
                         .foregroundStyle(Color(palette.textPrimary))
                         .accessibilityAddTraits(.isHeader)
                         .accessibilityIdentifier("timers.title")
                     Text(copy.timersSubtitle)
-                        .font(.negative(NegativeTypography.bodySmall))
+                        .negativeFont(NegativeTypography.bodySmall)
                         .foregroundStyle(Color(palette.textSecondary))
                 }
 
@@ -71,10 +71,10 @@ public struct TimersView: View {
                         HStack(spacing: NegativeSpacing.m) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(preset.label(copy.language))
-                                    .font(.negative(NegativeTypography.titleMedium))
+                                    .negativeFont(NegativeTypography.titleMedium)
                                     .foregroundStyle(Color(palette.textPrimary))
                                 Text(copy.minutesLabel(preset.minutes))
-                                    .font(.negative(NegativeTypography.bodySmall))
+                                    .negativeFont(NegativeTypography.bodySmall)
                                     .foregroundStyle(Color(palette.textSecondary))
                             }
                             Spacer(minLength: 0)
@@ -104,11 +104,11 @@ public struct TimersView: View {
         PanelCard {
             VStack(spacing: NegativeSpacing.m) {
                 Text(timer.state?.displayLabel(copy.language) ?? copy.noActiveCountdown)
-                    .font(.negative(NegativeTypography.labelMedium))
+                    .negativeFont(NegativeTypography.labelMedium)
                     .foregroundStyle(Color(palette.textSecondary))
 
                 Text(TimerMath.formatSeconds(timer.state?.remainingSeconds ?? 0))
-                    .font(.negative(NegativeTypography.countdownLarge, monospaced: true))
+                    .negativeFont(NegativeTypography.countdownLarge, monospaced: true)
                     .monospacedDigit()
                     .foregroundStyle(
                         Color(timer.state?.isCompleted == true ? palette.primary : palette.textPrimary)
@@ -159,11 +159,11 @@ public struct TimersView: View {
             VStack(alignment: .leading, spacing: NegativeSpacing.l) {
                 HStack {
                     Text(copy.customCountdown)
-                        .font(.negative(NegativeTypography.titleMedium))
+                        .negativeFont(NegativeTypography.titleMedium)
                         .foregroundStyle(Color(palette.textPrimary))
                     Spacer()
                     Text(copy.customMinutes(customMinutes))
-                        .font(.negative(NegativeTypography.labelMedium))
+                        .negativeFont(NegativeTypography.labelMedium)
                         .monospacedDigit()
                         .foregroundStyle(Color(palette.primary))
                         .accessibilityIdentifier("timers.customValue")

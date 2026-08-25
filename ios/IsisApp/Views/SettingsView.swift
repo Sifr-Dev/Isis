@@ -19,7 +19,7 @@ public struct SettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: NegativeSpacing.xl) {
                 Text(copy.settingsTitle)
-                    .font(.negative(NegativeTypography.titleLarge))
+                    .negativeFont(NegativeTypography.titleLarge)
                     .foregroundStyle(Color(palette.textPrimary))
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("settings.title")
@@ -44,7 +44,7 @@ public struct SettingsView: View {
         PanelCard {
             VStack(alignment: .leading, spacing: NegativeSpacing.xl) {
                 Text(copy.languageAppearance)
-                    .font(.negative(NegativeTypography.titleMedium))
+                    .negativeFont(NegativeTypography.titleMedium)
                     .foregroundStyle(Color(palette.textPrimary))
 
                 HStack(spacing: NegativeSpacing.m) {
@@ -53,7 +53,7 @@ public struct SettingsView: View {
                             model.setLanguage(language)
                         } label: {
                             Text(language.label)
-                                .font(.negative(NegativeTypography.labelMedium))
+                                .negativeFont(NegativeTypography.labelMedium)
                                 .fontWeight(model.language == language ? .semibold : .regular)
                                 .foregroundStyle(Color(model.language == language ? palette.primary : palette.textPrimary))
                                 .frame(maxWidth: .infinity)
@@ -77,7 +77,7 @@ public struct SettingsView: View {
                             model.setThemeMode(mode)
                         } label: {
                             Text(themeLabel(mode))
-                                .font(.negative(NegativeTypography.labelMedium))
+                                .negativeFont(NegativeTypography.labelMedium)
                                 .fontWeight(model.themeMode == mode ? .semibold : .regular)
                                 .foregroundStyle(Color(model.themeMode == mode ? palette.primary : palette.textPrimary))
                                 .frame(maxWidth: .infinity)
@@ -113,10 +113,10 @@ public struct SettingsView: View {
             HStack(spacing: NegativeSpacing.m) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(copy.protocolStartDate)
-                        .font(.negative(NegativeTypography.titleMedium))
+                        .negativeFont(NegativeTypography.titleMedium)
                         .foregroundStyle(Color(palette.textPrimary))
                     Text("\(model.startDate.isoString) • \(copy.protocolDay(max(model.protocolDay, 1)))")
-                        .font(.negative(NegativeTypography.bodySmall))
+                        .negativeFont(NegativeTypography.bodySmall)
                         .monospacedDigit()
                         .foregroundStyle(Color(palette.textSecondary))
                         .accessibilityIdentifier("settings.startDateSummary")
@@ -146,7 +146,7 @@ public struct SettingsView: View {
             VStack(alignment: .leading, spacing: NegativeSpacing.xxl) {
                 HStack {
                     Text(copy.dailyReminders)
-                        .font(.negative(NegativeTypography.titleMedium))
+                        .negativeFont(NegativeTypography.titleMedium)
                         .foregroundStyle(Color(palette.textPrimary))
                     Spacer()
                     Button {
@@ -154,7 +154,7 @@ public struct SettingsView: View {
                     } label: {
                         HStack(spacing: NegativeSpacing.xs) {
                             Image(systemName: "bell").font(.system(size: 13))
-                            Text(copy.testNotification).font(.negative(NegativeTypography.labelMedium))
+                            Text(copy.testNotification).negativeFont(NegativeTypography.labelMedium)
                         }
                         .foregroundStyle(Color(palette.textPrimary))
                     }
@@ -171,7 +171,7 @@ public struct SettingsView: View {
                     set: { model.setVibrationEnabled($0) }
                 )) {
                     Text(copy.vibrateOnCompletion)
-                        .font(.negative(NegativeTypography.bodyMedium))
+                        .negativeFont(NegativeTypography.bodyMedium)
                         .foregroundStyle(Color(palette.textPrimary))
                 }
                 .tint(Color(palette.primary))
@@ -184,11 +184,11 @@ public struct SettingsView: View {
         HStack(spacing: NegativeSpacing.m) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(reminder.slot.title(copy.language))
-                    .font(.negative(NegativeTypography.bodyMedium))
+                    .negativeFont(NegativeTypography.bodyMedium)
                     .fontWeight(.medium)
                     .foregroundStyle(Color(palette.textPrimary))
                 Text(reminder.timeLabel)
-                    .font(.negative(NegativeTypography.labelMedium))
+                    .negativeFont(NegativeTypography.labelMedium)
                     .monospacedDigit()
                     .foregroundStyle(Color(palette.primary))
             }
@@ -262,7 +262,7 @@ public struct SettingsView: View {
     private var notificationHint: some View {
         VStack(alignment: .leading, spacing: NegativeSpacing.m) {
             Text(copy.notificationsDisabledHint)
-                .font(.negative(NegativeTypography.bodySmall))
+                .negativeFont(NegativeTypography.bodySmall)
                 .foregroundStyle(Color(palette.danger))
             Button {
                 if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -270,7 +270,7 @@ public struct SettingsView: View {
                 }
             } label: {
                 Text(copy.openSystemSettings)
-                    .font(.negative(NegativeTypography.labelMedium))
+                    .negativeFont(NegativeTypography.labelMedium)
                     .foregroundStyle(Color(palette.textPrimary))
                     .padding(.horizontal, NegativeSpacing.xl)
                     .padding(.vertical, NegativeSpacing.s)
@@ -301,16 +301,16 @@ public struct SettingsView: View {
         PanelCard {
             VStack(alignment: .leading, spacing: NegativeSpacing.m) {
                 Text(copy.settingsPrivacyTitle)
-                    .font(.negative(NegativeTypography.titleMedium))
+                    .negativeFont(NegativeTypography.titleMedium)
                     .foregroundStyle(Color(palette.textPrimary))
                 Text(copy.settingsPrivacyBody)
-                    .font(.negative(NegativeTypography.bodySmall))
+                    .negativeFont(NegativeTypography.bodySmall)
                     .foregroundStyle(Color(palette.textSecondary))
                 Button {
                     model.reopenDisclaimer()
                 } label: {
                     Text(copy.settingsPrivacyOpen)
-                        .font(.negative(NegativeTypography.labelMedium))
+                        .negativeFont(NegativeTypography.labelMedium)
                         .foregroundStyle(Color(palette.primary))
                 }
                 .buttonStyle(.plain)
