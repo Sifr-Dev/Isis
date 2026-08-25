@@ -88,10 +88,10 @@ sdk.dir=/path/to/android-sdk
 ثم:
 
 ```bash
-./gradlew assembleDebug          # حزمة APK للتطوير
-./gradlew testDebugUnitTest      # 50 اختبار JVM
-./gradlew lintDebug              # فحص Android lint (0 أخطاء، 2 تحذير)
-./gradlew assembleRelease        # APK مصغّر للإصدار (غير موقّع افتراضياً)
+./gradlew assembleDebug          # debug APK
+./gradlew testDebugUnitTest      # 50 JVM tests
+./gradlew lintDebug              # Android lint (0 errors, 2 warnings)
+./gradlew assembleRelease        # minified release APK (unsigned by default)
 ```
 
 تُكتب حزمة التطوير في `app/build/outputs/apk/debug/app-debug.apk`. السكربتان
