@@ -90,6 +90,11 @@ public struct TodayView: View {
                             .font(.negative(NegativeTypography.titleLarge))
                             .monospacedDigit()
                             .foregroundStyle(Color(palette.textPrimary))
+                            // Interpolated numbers otherwise surface as an
+                            // opaque element; force a leaf with a stable label
+                            // so VoiceOver and XCUITest read the fraction.
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel("\(progress.completed) / \(progress.total)")
                             .accessibilityIdentifier("today.progressCount")
                     }
 
@@ -135,6 +140,7 @@ public struct TodayView: View {
                 .accessibilityIdentifier("today.progressBar")
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("today.progressCard")
     }
 
@@ -156,6 +162,7 @@ public struct TodayView: View {
                 .accessibilityIdentifier("today.emptyAction")
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("today.empty")
     }
 

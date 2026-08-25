@@ -148,6 +148,7 @@ public struct TimersView: View {
             }
             .frame(maxWidth: .infinity)
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("timers.card")
     }
 
