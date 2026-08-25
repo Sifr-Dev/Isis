@@ -110,6 +110,27 @@ scheduling, countdown arithmetic, notification copy, and model JSON round trips.
 every push to `main`, uploads the APK and test/lint reports. Tagged `v*` builds
 run the release workflow.
 
+## iOS app (SwiftUI)
+
+A native SwiftUI port with the same behaviour contract lives in [`ios/`](ios/):
+four tabs (Today, Timers, Drugs, Settings), the first-run medical notice, the
+bilingual copy with RTL mirroring, the FDA/NLM drug journal, and wall-clock
+countdowns with local notifications. It is split into an Xcode app target plus a
+portable Swift package (`IsisDomain`, `IsisData`, `NegativeTheme`) that also
+builds and tests on Linux.
+
+```bash
+cd ios/IsisCore && swift test        # portable core (88 tests)
+cd ios && xcodebuild -project Isis.xcodeproj -scheme Isis \
+  -destination 'platform=iOS Simulator,name=iPhone 16' \
+  CODE_SIGNING_ALLOWED=NO test       # app + UI tests (macOS)
+```
+
+`.github/workflows/ios.yml` builds and tests unsigned on a macOS simulator and
+runs the core package on Linux. See [`ios/README.md`](ios/README.md) for the
+feature-parity matrix and the platform differences (iOS has no indefinite
+foreground countdown; completion alerts are scheduled instead).
+
 ## Limitations
 
 - Drug search requires network access and depends on the availability and

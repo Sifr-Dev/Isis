@@ -2,13 +2,16 @@
   "name": "Isis",
   "displayName": "Isis",
   "repo": "Isis",
-  "description": "Bilingual Android regimen checklist, drug-label reader, and absorption timer companion",
-  "summary": "Offline-first Kotlin/Compose app for a personal medication and topical regimen with exact reminders, lock-screen countdowns, FDA/NLM label search, and full English/Arabic RTL support.",
+  "description": "Bilingual Android and iOS regimen checklist, drug-label reader, and absorption timer companion",
+  "summary": "Offline-first Kotlin/Compose and SwiftUI apps for a personal medication and topical regimen with exact daily reminders, absorption countdowns, FDA/NLM label search, and full English/Arabic RTL support.",
   "stack": [
     "gradle",
     "kotlin",
     "android",
-    "jetpack-compose"
+    "jetpack-compose",
+    "xcode",
+    "swift",
+    "swiftui"
   ],
   "status": "active",
   "primary_language": "Kotlin",
