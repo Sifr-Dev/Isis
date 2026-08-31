@@ -5,10 +5,10 @@ import IsisDomain
 ///
 /// Isis switches language *inside* the app (like the Android build) rather than
 /// following the system locale, so copy lives in a typed provider instead of
-/// `LocalizedStringKey` lookups. The strings are grouped by feature and mirror
-/// `res/values/strings.xml` and `res/values-ar/strings.xml` one-for-one, which
-/// keeps the two platforms reviewable side by side. `paritySamples` is the
-/// machine-checked subset used by the localisation tests.
+/// `LocalizedStringKey` lookups. The strings are grouped by feature and kept in
+/// sync with `res/values/strings.xml` and `res/values-ar/strings.xml`.
+/// `localizationSamples` is the machine-checked subset used by the localisation
+/// tests.
 public struct AppStrings: Sendable {
     public let language: AppLanguage
 
@@ -91,8 +91,8 @@ public struct AppStrings: Sendable {
 
     public func courseLimitReached(_ days: Int) -> String {
         t(
-            "Course limit reached (\(days) days) — Discontinue application.",
-            "انتهت مدة الكورس المحددة (\(days) يوم) — أوقف الاستخدام."
+            "Course limit reached (\(days) days). Discontinue application.",
+            "انتهت مدة الكورس المحددة (\(days) يوم). أوقف الاستخدام."
         )
     }
 
@@ -112,7 +112,7 @@ public struct AppStrings: Sendable {
 
     // MARK: - Timer state
 
-    public var timerCompleteBanner: String { t("Complete — Safe for next step", "اكتمل — آمن للخطوة التالية") }
+    public var timerCompleteBanner: String { t("Complete: Safe for next step", "انتهى الانتظار: يمكنك المتابعة") }
     public var timerRunningBanner: String { t("Absorption wait active", "قيد العد التنازلي...") }
     public var timerPausedBanner: String { t("Paused", "متوقف مؤقتاً") }
     public var timerCompleteNotificationTitlePrefix: String { t("Timer Complete", "اكتمل المؤقت") }
@@ -291,7 +291,7 @@ public struct AppStrings: Sendable {
     public var cdStartTimer: String { t("Start countdown", "بدء العد التنازلي") }
 
     /// Pairs used by `LocalizationTests` to prove both languages are populated.
-    public static let paritySamples: [(english: String, arabic: String)] = [
+    public static let localizationSamples: [(english: String, arabic: String)] = [
         (AppStrings(.en).disclaimerAccept, AppStrings(.ar).disclaimerAccept),
         (AppStrings(.en).emptyTodayTitle, AppStrings(.ar).emptyTodayTitle),
         (AppStrings(.en).tabToday, AppStrings(.ar).tabToday),

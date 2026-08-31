@@ -1,6 +1,6 @@
 import SwiftUI
 import IsisDomain
-import NegativeTheme
+import IsisTheme
 
 /// Drug search plus the user's active regimen, mirroring the Android
 /// "Drugs" tab in one scroll surface.
@@ -23,12 +23,12 @@ public struct MedicationsView: View {
 
     public var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: NegativeSpacing.xl) {
+            VStack(alignment: .leading, spacing: IsisSpacing.xl) {
                 searchCard
                 searchState
                 savedRegimen
             }
-            .padding(NegativeSpacing.screen)
+            .padding(IsisSpacing.screen)
         }
     }
 
@@ -36,28 +36,28 @@ public struct MedicationsView: View {
 
     private var searchCard: some View {
         PanelCard {
-            VStack(alignment: .leading, spacing: NegativeSpacing.s) {
+            VStack(alignment: .leading, spacing: IsisSpacing.s) {
                 Text(copy.searchTitle)
-                    .negativeFont(NegativeTypography.titleMedium)
+                    .isisFont(IsisTypography.titleMedium)
                     .foregroundStyle(Color(palette.textPrimary))
                     .accessibilityAddTraits(.isHeader)
 
                 Text(copy.searchSubtitle)
-                    .negativeFont(NegativeTypography.bodySmall)
+                    .isisFont(IsisTypography.bodySmall)
                     .foregroundStyle(Color(palette.textSecondary))
 
-                HStack(spacing: NegativeSpacing.m) {
+                HStack(spacing: IsisSpacing.m) {
                     TextField(copy.searchPlaceholder, text: $model.searchQuery)
-                        .negativeFont(NegativeTypography.bodySmall)
+                        .isisFont(IsisTypography.bodySmall)
                         .foregroundStyle(Color(palette.textPrimary))
                         .submitLabel(.search)
                         .onSubmit { model.submitSearch() }
-                        .padding(.horizontal, NegativeSpacing.l)
-                        .padding(.vertical, NegativeSpacing.m)
+                        .padding(.horizontal, IsisSpacing.l)
+                        .padding(.vertical, IsisSpacing.m)
                         .background(Color(palette.surface))
-                        .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous))
                         .overlay(
-                            RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous)
+                            RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous)
                                 .strokeBorder(Color(palette.outline), lineWidth: 1)
                         )
                         .overlay(alignment: .trailing) {
@@ -68,7 +68,7 @@ public struct MedicationsView: View {
                                     Image(systemName: "xmark.circle.fill")
                                         .font(.system(size: 15))
                                         .foregroundStyle(Color(palette.textSecondary))
-                                        .padding(.trailing, NegativeSpacing.m)
+                                        .padding(.trailing, IsisSpacing.m)
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel(copy.clearSearch)
@@ -85,30 +85,30 @@ public struct MedicationsView: View {
                             .foregroundStyle(Color(palette.onPrimary))
                             .frame(width: 44, height: 44)
                             .background(Color(palette.primary))
-                            .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.button, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: IsisRadius.button, style: .continuous))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(copy.searchAction)
                     .accessibilityIdentifier("medications.searchButton")
                 }
-                .padding(.top, NegativeSpacing.s)
+                .padding(.top, IsisSpacing.s)
 
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: NegativeSpacing.s) {
+                    HStack(spacing: IsisSpacing.s) {
                         ForEach(Array(suggestions.enumerated()), id: \.offset) { index, suggestion in
                             Button {
                                 model.searchQuery = suggestion
                                 model.submitSearch()
                             } label: {
                                 Text(suggestion)
-                                    .negativeFont(NegativeTypography.labelSmall)
+                                    .isisFont(IsisTypography.labelSmall)
                                     .foregroundStyle(Color(palette.textPrimary))
                                     .padding(.horizontal, 9)
                                     .padding(.vertical, 5)
                                     .background(Color(palette.surfaceSubtle))
-                                    .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous))
+                                    .clipShape(RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous))
                                     .overlay(
-                                        RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous)
+                                        RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous)
                                             .strokeBorder(Color(palette.outline), lineWidth: 1)
                                     )
                             }
@@ -117,7 +117,7 @@ public struct MedicationsView: View {
                         }
                     }
                 }
-                .padding(.top, NegativeSpacing.xxs)
+                .padding(.top, IsisSpacing.xxs)
             }
         }
     }
@@ -130,14 +130,14 @@ public struct MedicationsView: View {
         case .idle:
             EmptyView()
         case .loading:
-            HStack(spacing: NegativeSpacing.l) {
+            HStack(spacing: IsisSpacing.l) {
                 ProgressView()
                 Text(copy.searching)
-                    .negativeFont(NegativeTypography.bodySmall)
+                    .isisFont(IsisTypography.bodySmall)
                     .foregroundStyle(Color(palette.textSecondary))
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, NegativeSpacing.xl)
+            .padding(.vertical, IsisSpacing.xl)
             .accessibilityIdentifier("medications.loading")
 
         case .failed(let detail):
@@ -146,9 +146,9 @@ public struct MedicationsView: View {
 
         case .empty(let query):
             PanelCard {
-                HStack(spacing: NegativeSpacing.m) {
+                HStack(spacing: IsisSpacing.m) {
                     Text(copy.noSearchResults(query))
-                        .negativeFont(NegativeTypography.bodySmall)
+                        .isisFont(IsisTypography.bodySmall)
                         .foregroundStyle(Color(palette.textSecondary))
                     Spacer(minLength: 0)
                     SecondaryButton(copy.addManually) {
@@ -174,10 +174,10 @@ public struct MedicationsView: View {
     // MARK: - Saved regimen
 
     private var savedRegimen: some View {
-        VStack(alignment: .leading, spacing: NegativeSpacing.xl) {
+        VStack(alignment: .leading, spacing: IsisSpacing.xl) {
             HStack {
                 Text(copy.activeRegimenCount(model.medications.count))
-                    .negativeFont(NegativeTypography.titleMedium)
+                    .isisFont(IsisTypography.titleMedium)
                     .foregroundStyle(Color(palette.textPrimary))
                     .accessibilityIdentifier("medications.count")
                 Spacer()
@@ -196,7 +196,7 @@ public struct MedicationsView: View {
                 )
             }
         }
-        .padding(.top, NegativeSpacing.xs)
+        .padding(.top, IsisSpacing.xs)
     }
 }
 
@@ -212,37 +212,37 @@ struct SearchResultCard: View {
 
     var body: some View {
         PanelCard(border: Color(palette.primary).opacity(0.45)) {
-            VStack(alignment: .leading, spacing: NegativeSpacing.xs) {
+            VStack(alignment: .leading, spacing: IsisSpacing.xs) {
                 Text(hit.monograph.sourceAuthority)
-                    .negativeFont(NegativeTypography.labelSmall)
+                    .isisFont(IsisTypography.labelSmall)
                     .foregroundStyle(Color(palette.primary))
 
                 Text(hit.title(copy.language))
-                    .negativeFont(NegativeTypography.titleMedium)
+                    .isisFont(IsisTypography.titleMedium)
                     .foregroundStyle(Color(palette.textPrimary))
 
                 if !hit.pharmClass.isEmpty {
                     Text(hit.pharmClass)
-                        .negativeFont(NegativeTypography.bodySmall)
+                        .isisFont(IsisTypography.bodySmall)
                         .foregroundStyle(Color(palette.textSecondary))
                 }
 
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: NegativeSpacing.s) {
+                    HStack(spacing: IsisSpacing.s) {
                         if !hit.route.isEmpty { PillTag(hit.route) }
                         if !hit.manufacturer.isEmpty { PillTag(String(hit.manufacturer.prefix(28))) }
                     }
                 }
-                .padding(.top, NegativeSpacing.xxs)
+                .padding(.top, IsisSpacing.xxs)
 
                 if copy.language == .ar && !hit.monograph.arabicOverview.isEmpty {
                     Text(hit.monograph.arabicOverview)
-                        .negativeFont(NegativeTypography.bodySmall)
+                        .isisFont(IsisTypography.bodySmall)
                         .foregroundStyle(Color(palette.textPrimary))
-                        .padding(.top, NegativeSpacing.xs)
+                        .padding(.top, IsisSpacing.xs)
                 }
 
-                HStack(spacing: NegativeSpacing.m) {
+                HStack(spacing: IsisSpacing.m) {
                     SecondaryButton(copy.readFullJournal, icon: "book.closed") {
                         onReadJournal()
                     }
@@ -255,7 +255,7 @@ struct SearchResultCard: View {
                     .frame(maxWidth: .infinity)
                     .accessibilityIdentifier("medications.add.\(hit.id)")
                 }
-                .padding(.top, NegativeSpacing.s)
+                .padding(.top, IsisSpacing.s)
             }
         }
         .accessibilityIdentifier("medications.result.\(hit.id)")
@@ -276,14 +276,14 @@ struct SavedMedicationCard: View {
 
     var body: some View {
         PanelCard {
-            VStack(alignment: .leading, spacing: NegativeSpacing.m) {
+            VStack(alignment: .leading, spacing: IsisSpacing.m) {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(medication.displayName(copy.language))
-                            .negativeFont(NegativeTypography.titleMedium)
+                            .isisFont(IsisTypography.titleMedium)
                             .foregroundStyle(Color(palette.textPrimary))
                         Text("\(medication.genericName) • \(medication.displayDose(copy.language))")
-                            .negativeFont(NegativeTypography.bodySmall)
+                            .isisFont(IsisTypography.bodySmall)
                             .foregroundStyle(Color(palette.textSecondary))
                     }
                     Spacer(minLength: 0)
@@ -297,16 +297,16 @@ struct SavedMedicationCard: View {
 
                 HStack(alignment: .center) {
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: NegativeSpacing.s) {
+                        HStack(spacing: IsisSpacing.s) {
                             PillTag(medication.targetZone.label(copy.language))
                             PillTag(slotSummary)
                         }
                     }
                     Spacer(minLength: 0)
                     Button(action: onReadJournal) {
-                        HStack(spacing: NegativeSpacing.xs) {
+                        HStack(spacing: IsisSpacing.xs) {
                             Image(systemName: "book.closed").font(.system(size: 13))
-                            Text(copy.fullJournal).negativeFont(NegativeTypography.labelMedium)
+                            Text(copy.fullJournal).isisFont(IsisTypography.labelMedium)
                         }
                         .foregroundStyle(Color(palette.textPrimary))
                     }

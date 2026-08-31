@@ -1,7 +1,7 @@
 import Foundation
 import IsisData
 import IsisDomain
-import NegativeTheme
+import IsisTheme
 
 public enum MainTab: String, CaseIterable, Identifiable, Sendable {
     case today

@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 import IsisDomain
-import NegativeTheme
+import IsisTheme
 
 /// Settings: language, appearance, protocol start date, daily reminder alarms,
 /// completion haptics, notification health and the medical/privacy notice.
@@ -17,9 +17,9 @@ public struct SettingsView: View {
 
     public var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: NegativeSpacing.xl) {
+            VStack(alignment: .leading, spacing: IsisSpacing.xl) {
                 Text(copy.settingsTitle)
-                    .negativeFont(NegativeTypography.titleLarge)
+                    .isisFont(IsisTypography.titleLarge)
                     .foregroundStyle(Color(palette.textPrimary))
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("settings.title")
@@ -34,7 +34,7 @@ public struct SettingsView: View {
 
                 privacyCard
             }
-            .padding(NegativeSpacing.screen)
+            .padding(IsisSpacing.screen)
         }
     }
 
@@ -42,26 +42,26 @@ public struct SettingsView: View {
 
     private var languageAndThemeCard: some View {
         PanelCard {
-            VStack(alignment: .leading, spacing: NegativeSpacing.xl) {
+            VStack(alignment: .leading, spacing: IsisSpacing.xl) {
                 Text(copy.languageAppearance)
-                    .negativeFont(NegativeTypography.titleMedium)
+                    .isisFont(IsisTypography.titleMedium)
                     .foregroundStyle(Color(palette.textPrimary))
 
-                HStack(spacing: NegativeSpacing.m) {
+                HStack(spacing: IsisSpacing.m) {
                     ForEach(AppLanguage.allCases, id: \.self) { language in
                         Button {
                             model.setLanguage(language)
                         } label: {
                             Text(language.label)
-                                .negativeFont(NegativeTypography.labelMedium)
+                                .isisFont(IsisTypography.labelMedium)
                                 .fontWeight(model.language == language ? .semibold : .regular)
                                 .foregroundStyle(Color(model.language == language ? palette.primary : palette.textPrimary))
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, NegativeSpacing.l)
+                                .padding(.vertical, IsisSpacing.l)
                                 .background(Color(model.language == language ? palette.primaryContainer : palette.surfaceSubtle))
-                                .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous))
+                                .clipShape(RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous))
                                 .overlay(
-                                    RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous)
+                                    RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous)
                                         .strokeBorder(Color(model.language == language ? palette.primary : palette.outline), lineWidth: 1)
                                 )
                         }
@@ -71,21 +71,21 @@ public struct SettingsView: View {
                     }
                 }
 
-                HStack(spacing: NegativeSpacing.m) {
+                HStack(spacing: IsisSpacing.m) {
                     ForEach(ThemeMode.allCases, id: \.self) { mode in
                         Button {
                             model.setThemeMode(mode)
                         } label: {
                             Text(themeLabel(mode))
-                                .negativeFont(NegativeTypography.labelMedium)
+                                .isisFont(IsisTypography.labelMedium)
                                 .fontWeight(model.themeMode == mode ? .semibold : .regular)
                                 .foregroundStyle(Color(model.themeMode == mode ? palette.primary : palette.textPrimary))
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, NegativeSpacing.l)
+                                .padding(.vertical, IsisSpacing.l)
                                 .background(Color(model.themeMode == mode ? palette.primaryContainer : palette.surfaceSubtle))
-                                .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous))
+                                .clipShape(RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous))
                                 .overlay(
-                                    RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous)
+                                    RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous)
                                         .strokeBorder(Color(model.themeMode == mode ? palette.primary : palette.outline), lineWidth: 1)
                                 )
                         }
@@ -110,13 +110,13 @@ public struct SettingsView: View {
 
     private var startDateCard: some View {
         PanelCard {
-            HStack(spacing: NegativeSpacing.m) {
+            HStack(spacing: IsisSpacing.m) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(copy.protocolStartDate)
-                        .negativeFont(NegativeTypography.titleMedium)
+                        .isisFont(IsisTypography.titleMedium)
                         .foregroundStyle(Color(palette.textPrimary))
                     Text("\(model.startDate.isoString) • \(copy.protocolDay(max(model.protocolDay, 1)))")
-                        .negativeFont(NegativeTypography.bodySmall)
+                        .isisFont(IsisTypography.bodySmall)
                         .monospacedDigit()
                         .foregroundStyle(Color(palette.textSecondary))
                         .accessibilityIdentifier("settings.startDateSummary")
@@ -143,18 +143,18 @@ public struct SettingsView: View {
 
     private var remindersCard: some View {
         PanelCard {
-            VStack(alignment: .leading, spacing: NegativeSpacing.xxl) {
+            VStack(alignment: .leading, spacing: IsisSpacing.xxl) {
                 HStack {
                     Text(copy.dailyReminders)
-                        .negativeFont(NegativeTypography.titleMedium)
+                        .isisFont(IsisTypography.titleMedium)
                         .foregroundStyle(Color(palette.textPrimary))
                     Spacer()
                     Button {
                         Task { await model.sendTestNotification() }
                     } label: {
-                        HStack(spacing: NegativeSpacing.xs) {
+                        HStack(spacing: IsisSpacing.xs) {
                             Image(systemName: "bell").font(.system(size: 13))
-                            Text(copy.testNotification).negativeFont(NegativeTypography.labelMedium)
+                            Text(copy.testNotification).isisFont(IsisTypography.labelMedium)
                         }
                         .foregroundStyle(Color(palette.textPrimary))
                     }
@@ -171,7 +171,7 @@ public struct SettingsView: View {
                     set: { model.setVibrationEnabled($0) }
                 )) {
                     Text(copy.vibrateOnCompletion)
-                        .negativeFont(NegativeTypography.bodyMedium)
+                        .isisFont(IsisTypography.bodyMedium)
                         .foregroundStyle(Color(palette.textPrimary))
                 }
                 .tint(Color(palette.primary))
@@ -181,14 +181,14 @@ public struct SettingsView: View {
     }
 
     private func reminderRow(_ reminder: ReminderConfig) -> some View {
-        HStack(spacing: NegativeSpacing.m) {
+        HStack(spacing: IsisSpacing.m) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(reminder.slot.title(copy.language))
-                    .negativeFont(NegativeTypography.bodyMedium)
+                    .isisFont(IsisTypography.bodyMedium)
                     .fontWeight(.medium)
                     .foregroundStyle(Color(palette.textPrimary))
                 Text(reminder.timeLabel)
-                    .negativeFont(NegativeTypography.labelMedium)
+                    .isisFont(IsisTypography.labelMedium)
                     .monospacedDigit()
                     .foregroundStyle(Color(palette.primary))
             }
@@ -239,10 +239,10 @@ public struct SettingsView: View {
             .accessibilityLabel("\(reminder.slot.title(copy.language)) \(copy.dailyReminders)")
             .accessibilityIdentifier("settings.enabled.\(reminder.slot.rawValue)")
         }
-        .padding(.horizontal, NegativeSpacing.xl)
-        .padding(.vertical, NegativeSpacing.m)
+        .padding(.horizontal, IsisSpacing.xl)
+        .padding(.vertical, IsisSpacing.m)
         .overlay(
-            RoundedRectangle(cornerRadius: NegativeRadius.button, style: .continuous)
+            RoundedRectangle(cornerRadius: IsisRadius.button, style: .continuous)
                 .strokeBorder(Color(palette.outline), lineWidth: 1)
         )
     }
@@ -260,9 +260,9 @@ public struct SettingsView: View {
     // MARK: - Notification hint
 
     private var notificationHint: some View {
-        VStack(alignment: .leading, spacing: NegativeSpacing.m) {
+        VStack(alignment: .leading, spacing: IsisSpacing.m) {
             Text(copy.notificationsDisabledHint)
-                .negativeFont(NegativeTypography.bodySmall)
+                .isisFont(IsisTypography.bodySmall)
                 .foregroundStyle(Color(palette.danger))
             Button {
                 if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -270,26 +270,26 @@ public struct SettingsView: View {
                 }
             } label: {
                 Text(copy.openSystemSettings)
-                    .negativeFont(NegativeTypography.labelMedium)
+                    .isisFont(IsisTypography.labelMedium)
                     .foregroundStyle(Color(palette.textPrimary))
-                    .padding(.horizontal, NegativeSpacing.xl)
-                    .padding(.vertical, NegativeSpacing.s)
+                    .padding(.horizontal, IsisSpacing.xl)
+                    .padding(.vertical, IsisSpacing.s)
                     .background(Color(palette.surface))
-                    .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous)
+                        RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous)
                             .strokeBorder(Color(palette.outline), lineWidth: 1)
                     )
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("settings.openSystemSettings")
         }
-        .padding(NegativeSpacing.xl)
+        .padding(IsisSpacing.xl)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(palette.dangerContainer))
-        .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.card, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: IsisRadius.card, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: NegativeRadius.card, style: .continuous)
+            RoundedRectangle(cornerRadius: IsisRadius.card, style: .continuous)
                 .strokeBorder(Color(palette.danger), lineWidth: 1)
         )
         .accessibilityIdentifier("settings.notificationsDisabled")
@@ -299,22 +299,22 @@ public struct SettingsView: View {
 
     private var privacyCard: some View {
         PanelCard {
-            VStack(alignment: .leading, spacing: NegativeSpacing.m) {
+            VStack(alignment: .leading, spacing: IsisSpacing.m) {
                 Text(copy.settingsPrivacyTitle)
-                    .negativeFont(NegativeTypography.titleMedium)
+                    .isisFont(IsisTypography.titleMedium)
                     .foregroundStyle(Color(palette.textPrimary))
                 Text(copy.settingsPrivacyBody)
-                    .negativeFont(NegativeTypography.bodySmall)
+                    .isisFont(IsisTypography.bodySmall)
                     .foregroundStyle(Color(palette.textSecondary))
                 Button {
                     model.reopenDisclaimer()
                 } label: {
                     Text(copy.settingsPrivacyOpen)
-                        .negativeFont(NegativeTypography.labelMedium)
+                        .isisFont(IsisTypography.labelMedium)
                         .foregroundStyle(Color(palette.primary))
                 }
                 .buttonStyle(.plain)
-                .padding(.top, NegativeSpacing.xxs)
+                .padding(.top, IsisSpacing.xxs)
                 .accessibilityIdentifier("settings.privacyOpen")
             }
         }

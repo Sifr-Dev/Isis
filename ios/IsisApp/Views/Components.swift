@@ -1,15 +1,15 @@
 import SwiftUI
 import IsisDomain
-import NegativeTheme
+import IsisTheme
 
 // MARK: - Theme bridge
 
 private struct PaletteKey: EnvironmentKey {
-    static let defaultValue = NegativePalette.light
+    static let defaultValue = IsisPalette.light
 }
 
 public extension EnvironmentValues {
-    var palette: NegativePalette {
+    var palette: IsisPalette {
         get { self[PaletteKey.self] }
         set { self[PaletteKey.self] = newValue }
     }
@@ -30,7 +30,7 @@ public extension Color {
 }
 
 public extension Font {
-    static func negative(_ style: NegativeTypeStyle, monospaced: Bool = false) -> Font {
+    static func isis(_ style: IsisTypeStyle, monospaced: Bool = false) -> Font {
         .system(
             size: style.size,
             weight: style.weight.swiftUI,
@@ -41,7 +41,7 @@ public extension Font {
 
 extension DynamicTypeSize {
     /// Bridges the SwiftUI category to the platform-neutral theme enum.
-    var negative: NegativeDynamicType {
+    var isisCategory: IsisDynamicType {
         switch self {
         case .xSmall: return .xSmall
         case .small: return .small
@@ -60,19 +60,19 @@ extension DynamicTypeSize {
     }
 }
 
-/// Applies a Negative type token scaled by the user's Dynamic Type setting.
-public struct NegativeFontModifier: ViewModifier {
+/// Applies an Isis type token scaled by the user's Dynamic Type setting.
+public struct IsisFontModifier: ViewModifier {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    private let style: NegativeTypeStyle
+    private let style: IsisTypeStyle
     private let monospaced: Bool
 
-    public init(style: NegativeTypeStyle, monospaced: Bool) {
+    public init(style: IsisTypeStyle, monospaced: Bool) {
         self.style = style
         self.monospaced = monospaced
     }
 
     public func body(content: Content) -> some View {
-        let scaled = style.scaled(by: NegativeTypeScaling.factor(for: dynamicTypeSize.negative))
+        let scaled = style.scaled(by: IsisTypeScaling.factor(for: dynamicTypeSize.isisCategory))
         return content.font(
             .system(
                 size: scaled.size,
@@ -84,14 +84,14 @@ public struct NegativeFontModifier: ViewModifier {
 }
 
 public extension View {
-    /// Preferred over `.negativeFont(...)` in screens: it reads the Dynamic
+    /// Preferred over `.isisFont(...)` in screens: it reads the Dynamic
     /// Type environment, so text grows for Larger Text users.
-    func negativeFont(_ style: NegativeTypeStyle, monospaced: Bool = false) -> some View {
-        modifier(NegativeFontModifier(style: style, monospaced: monospaced))
+    func isisFont(_ style: IsisTypeStyle, monospaced: Bool = false) -> some View {
+        modifier(IsisFontModifier(style: style, monospaced: monospaced))
     }
 }
 
-extension NegativeFontWeight {
+extension IsisFontWeight {
     var swiftUI: Font.Weight {
         switch self {
         case .regular: return .regular
@@ -124,11 +124,11 @@ public struct PanelCard<Content: View>: View {
     public var body: some View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(NegativeSpacing.xxl)
+            .padding(IsisSpacing.xxl)
             .background(background ?? Color(palette.surface))
-            .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.card, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: IsisRadius.card, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: NegativeRadius.card, style: .continuous)
+                RoundedRectangle(cornerRadius: IsisRadius.card, style: .continuous)
                     .strokeBorder(border ?? Color(palette.outline), lineWidth: 1)
             )
     }
@@ -144,14 +144,14 @@ public struct PillTag: View {
 
     public var body: some View {
         Text(text)
-            .negativeFont(NegativeTypography.labelSmall)
+            .isisFont(IsisTypography.labelSmall)
             .foregroundStyle(Color(palette.textSecondary))
             .padding(.horizontal, 7)
             .padding(.vertical, 2)
             .background(Color(palette.surfaceSubtle))
-            .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.tag, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: IsisRadius.tag, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: NegativeRadius.tag, style: .continuous)
+                RoundedRectangle(cornerRadius: IsisRadius.tag, style: .continuous)
                     .strokeBorder(Color(palette.outline), lineWidth: 1)
             )
     }
@@ -167,7 +167,7 @@ public struct SectionHeader: View {
 
     public var body: some View {
         Text(title)
-            .negativeFont(NegativeTypography.labelMedium)
+            .isisFont(IsisTypography.labelMedium)
             .foregroundStyle(Color(palette.textSecondary))
             .textCase(.uppercase)
             .accessibilityAddTraits(.isHeader)
@@ -223,14 +223,14 @@ public struct ChoiceChip: View {
     public var body: some View {
         Button(action: action) {
             Text(label)
-                .negativeFont(NegativeTypography.labelSmall)
+                .isisFont(IsisTypography.labelSmall)
                 .foregroundStyle(Color(isSelected ? palette.primary : palette.textPrimary))
-                .padding(.horizontal, NegativeSpacing.l)
-                .padding(.vertical, NegativeSpacing.s)
+                .padding(.horizontal, IsisSpacing.l)
+                .padding(.vertical, IsisSpacing.s)
                 .background(Color(isSelected ? palette.primaryContainer : palette.surfaceSubtle))
-                .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous)
+                    RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous)
                         .strokeBorder(Color(isSelected ? palette.primary : palette.outline), lineWidth: 1)
                 )
         }
@@ -255,17 +255,17 @@ public struct PrimaryButton: View {
 
     public var body: some View {
         Button(action: action) {
-            HStack(spacing: NegativeSpacing.s) {
+            HStack(spacing: IsisSpacing.s) {
                 if let icon {
                     Image(systemName: icon).font(.system(size: 15, weight: .semibold))
                 }
-                Text(title).negativeFont(NegativeTypography.labelMedium)
+                Text(title).isisFont(IsisTypography.labelMedium)
             }
             .foregroundStyle(Color(palette.onPrimary))
             .frame(maxWidth: .infinity)
-            .padding(.vertical, NegativeSpacing.l)
+            .padding(.vertical, IsisSpacing.l)
             .background(Color(palette.primary))
-            .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.button, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: IsisRadius.button, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -285,19 +285,19 @@ public struct SecondaryButton: View {
 
     public var body: some View {
         Button(action: action) {
-            HStack(spacing: NegativeSpacing.xs) {
+            HStack(spacing: IsisSpacing.xs) {
                 if let icon {
                     Image(systemName: icon).font(.system(size: 14, weight: .medium))
                 }
-                Text(title).negativeFont(NegativeTypography.labelMedium)
+                Text(title).isisFont(IsisTypography.labelMedium)
             }
             .foregroundStyle(Color(palette.textPrimary))
-            .padding(.horizontal, NegativeSpacing.xl)
-            .padding(.vertical, NegativeSpacing.s)
+            .padding(.horizontal, IsisSpacing.xl)
+            .padding(.vertical, IsisSpacing.s)
             .background(Color(palette.surface))
-            .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous)
+                RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous)
                     .strokeBorder(Color(palette.outline), lineWidth: 1)
             )
         }
@@ -347,7 +347,7 @@ public struct FieldLabel: View {
 
     public var body: some View {
         Text(text)
-            .negativeFont(NegativeTypography.labelMedium)
+            .isisFont(IsisTypography.labelMedium)
             .foregroundStyle(Color(palette.textSecondary))
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -372,14 +372,14 @@ public struct IsisTextField: View {
 
     public var body: some View {
         TextField(placeholder, text: $text, axis: axis)
-            .negativeFont(NegativeTypography.bodySmall)
+            .isisFont(IsisTypography.bodySmall)
             .foregroundStyle(Color(palette.textPrimary))
-            .padding(.horizontal, NegativeSpacing.l)
-            .padding(.vertical, NegativeSpacing.m)
+            .padding(.horizontal, IsisSpacing.l)
+            .padding(.vertical, IsisSpacing.m)
             .background(Color(palette.surface))
-            .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous)
+                RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous)
                     .strokeBorder(Color(palette.outline), lineWidth: 1)
             )
             .lineLimit(axis == .vertical ? 3...6 : 1...1)
@@ -396,14 +396,14 @@ public struct ErrorBanner: View {
 
     public var body: some View {
         Text(text)
-            .negativeFont(NegativeTypography.bodySmall)
+            .isisFont(IsisTypography.bodySmall)
             .foregroundStyle(Color(palette.danger))
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(NegativeSpacing.xl)
+            .padding(IsisSpacing.xl)
             .background(Color(palette.dangerContainer))
-            .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.button, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: IsisRadius.button, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: NegativeRadius.button, style: .continuous)
+                RoundedRectangle(cornerRadius: IsisRadius.button, style: .continuous)
                     .strokeBorder(Color(palette.danger), lineWidth: 1)
             )
             .accessibilityAddTraits(.isStaticText)

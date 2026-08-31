@@ -1,7 +1,7 @@
 import SwiftUI
 import IsisDomain
 import IsisData
-import NegativeTheme
+import IsisTheme
 
 /// App composition root. Owns the single environment, model and timer for the
 /// lifetime of the process.

@@ -4,7 +4,7 @@ import UIKit
 @testable import Isis
 import IsisData
 import IsisDomain
-import NegativeTheme
+import IsisTheme
 
 /// Render and snapshot checks.
 ///
@@ -98,7 +98,7 @@ final class RenderSnapshotTests: XCTestCase {
                 for tab in MainTab.allCases {
                     let model = makeModel(language: language)
                     model.tab = tab
-                    let palette = NegativePalette.resolve(mode: mode, systemDark: false)
+                    let palette = IsisPalette.resolve(mode: mode, systemDark: false)
                     let timer = TimerEngine(
                         repository: model.repository,
                         notifications: NotificationSchedulingDisabled(),
@@ -168,9 +168,9 @@ final class RenderSnapshotTests: XCTestCase {
             let bar = IsisProgressBar(progress: progress, height: 8, label: "Progress")
                 .frame(width: 320, height: 8)
                 .padding(8)
-                .background(Color(NegativePalette.light.background))
+                .background(Color(IsisPalette.light.background))
             let counts = histogram(try pixels(of: render(bar)).data)
-            return count(near: NegativePalette.light.primary, in: counts)
+            return count(near: IsisPalette.light.primary, in: counts)
         }
 
         let empty = try accentPixels(progress: 0)
@@ -198,7 +198,7 @@ final class RenderSnapshotTests: XCTestCase {
                 notifications: NotificationSchedulingDisabled(),
                 haptics: NoopHaptics()
             )
-            let palette = NegativePalette.resolve(mode: mode, systemDark: false)
+            let palette = IsisPalette.resolve(mode: mode, systemDark: false)
             let view = RootView(
                 model: model,
                 timer: timer,
@@ -211,9 +211,9 @@ final class RenderSnapshotTests: XCTestCase {
 
         let light = try XCTUnwrap(try dominant(for: .light))
         let dark = try XCTUnwrap(try dominant(for: .dark))
-        XCTAssertTrue(isNear(light, NegativePalette.light.background),
+        XCTAssertTrue(isNear(light, IsisPalette.light.background),
                       "light dominant \(light) should be the light background")
-        XCTAssertTrue(isNear(dark, NegativePalette.dark.background),
+        XCTAssertTrue(isNear(dark, IsisPalette.dark.background),
                       "dark dominant \(dark) should be the dark background")
         XCTAssertNotEqual(light, dark)
     }
@@ -247,8 +247,8 @@ final class RenderSnapshotTests: XCTestCase {
         )
         let counts = histogram(try pixels(of: render(RootView(model: model, timer: timer))).data)
         XCTAssertGreaterThan(
-            count(near: NegativePalette.light.primary, in: counts), 0,
-            "primary \(rgbKey(NegativePalette.light.primary)) was never painted"
+            count(near: IsisPalette.light.primary, in: counts), 0,
+            "primary \(rgbKey(IsisPalette.light.primary)) was never painted"
         )
     }
 }

@@ -2,7 +2,7 @@ import XCTest
 @testable import Isis
 import IsisData
 import IsisDomain
-import NegativeTheme
+import IsisTheme
 
 /// Records scheduling calls so the model's notification behaviour is verified
 /// without touching `UNUserNotificationCenter`.

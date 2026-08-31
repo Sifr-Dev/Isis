@@ -1,6 +1,6 @@
 import SwiftUI
 import IsisDomain
-import NegativeTheme
+import IsisTheme
 
 /// The root of the app: the first-run gate, the shell, the modal sheets and the
 /// scene-phase lifecycle wiring.
@@ -23,8 +23,8 @@ public struct RootView: View {
 
     private var copy: AppStrings { model.copy }
     private var effectiveScheme: ColorScheme { colorSchemeOverride ?? colorScheme }
-    private var palette: NegativePalette {
-        NegativePalette.resolve(mode: model.themeMode, systemDark: effectiveScheme == .dark)
+    private var palette: IsisPalette {
+        IsisPalette.resolve(mode: model.themeMode, systemDark: effectiveScheme == .dark)
     }
     private var preferredScheme: ColorScheme? {
         if let colorSchemeOverride { return colorSchemeOverride }
@@ -171,27 +171,27 @@ struct TopBar: View {
     private var copy: AppStrings { model.copy }
 
     var body: some View {
-        HStack(spacing: NegativeSpacing.m) {
+        HStack(spacing: IsisSpacing.m) {
             RoundedRectangle(cornerRadius: 2, style: .continuous)
                 .fill(Color(palette.primary))
                 .frame(width: 9, height: 9)
                 .accessibilityHidden(true)
 
             Text(copy.appName)
-                .negativeFont(NegativeTypography.titleLarge)
+                .isisFont(IsisTypography.titleLarge)
                 .foregroundStyle(Color(palette.textPrimary))
                 .accessibilityIdentifier("brand.name")
 
             Text(copy.protocolDay(max(model.protocolDay, 1)))
-                .negativeFont(NegativeTypography.labelMedium)
+                .isisFont(IsisTypography.labelMedium)
                 .monospacedDigit()
                 .foregroundStyle(Color(palette.textSecondary))
-                .padding(.horizontal, NegativeSpacing.m)
+                .padding(.horizontal, IsisSpacing.m)
                 .padding(.vertical, 3)
                 .background(Color(palette.surfaceSubtle))
-                .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous)
+                    RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous)
                         .strokeBorder(Color(palette.outline), lineWidth: 1)
                 )
                 .accessibilityIdentifier("protocol.day")
@@ -203,16 +203,16 @@ struct TopBar: View {
                     Image(systemName: "character.book.closed")
                         .font(.system(size: 13, weight: .medium))
                     Text(copy.languageSwapLabel)
-                        .negativeFont(NegativeTypography.labelMedium)
+                        .isisFont(IsisTypography.labelMedium)
                         .fontWeight(.semibold)
                 }
                 .foregroundStyle(Color(palette.textPrimary))
                 .padding(.horizontal, 9)
                 .padding(.vertical, 5)
                 .background(Color(palette.surfaceSubtle))
-                .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous)
+                    RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous)
                         .strokeBorder(Color(palette.outline), lineWidth: 1)
                 )
             }
@@ -226,9 +226,9 @@ struct TopBar: View {
                     .foregroundStyle(Color(palette.textSecondary))
                     .frame(width: 30, height: 30)
                     .background(Color(palette.surfaceSubtle))
-                    .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous)
+                        RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous)
                             .strokeBorder(Color(palette.outline), lineWidth: 1)
                     )
             }
@@ -236,8 +236,8 @@ struct TopBar: View {
             .accessibilityLabel(copy.cdChangeTheme)
             .accessibilityIdentifier("toolbar.theme")
         }
-        .padding(.horizontal, NegativeSpacing.screen)
-        .padding(.vertical, NegativeSpacing.l)
+        .padding(.horizontal, IsisSpacing.screen)
+        .padding(.vertical, IsisSpacing.l)
         .background(Color(palette.surface))
         .overlay(alignment: .bottom) {
             Rectangle().fill(Color(palette.outline)).frame(height: 1)
@@ -272,11 +272,11 @@ struct BottomNav: View {
                         Image(systemName: item.icon)
                             .font(.system(size: 18, weight: selected ? .semibold : .regular))
                         Text(item.title)
-                            .negativeFont(NegativeTypography.labelSmall)
+                            .isisFont(IsisTypography.labelSmall)
                     }
                     .foregroundStyle(Color(selected ? palette.primary : palette.textSecondary))
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, NegativeSpacing.s)
+                    .padding(.vertical, IsisSpacing.s)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -285,7 +285,7 @@ struct BottomNav: View {
                 .accessibilityIdentifier("tab.\(item.tab.rawValue)")
             }
         }
-        .padding(.horizontal, NegativeSpacing.xs)
+        .padding(.horizontal, IsisSpacing.xs)
         .background(Color(palette.surface))
         .overlay(alignment: .top) {
             Rectangle().fill(Color(palette.outline)).frame(height: 1)
@@ -315,22 +315,22 @@ struct ActiveTimerBanner: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: NegativeSpacing.m) {
+            HStack(spacing: IsisSpacing.m) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(timer.displayLabel(copy.language))
-                        .negativeFont(NegativeTypography.labelMedium)
+                        .isisFont(IsisTypography.labelMedium)
                         .fontWeight(.semibold)
                         .lineLimit(1)
                         .foregroundStyle(Color(palette.textPrimary))
                     Text(statusText)
-                        .negativeFont(NegativeTypography.labelSmall)
+                        .isisFont(IsisTypography.labelSmall)
                         .foregroundStyle(Color(timer.isCompleted ? palette.primary : palette.textSecondary))
                 }
 
                 Spacer(minLength: 0)
 
                 Text(TimerMath.formatSeconds(timer.remainingSeconds))
-                    .negativeFont(NegativeTypography.countdownInline, monospaced: true)
+                    .isisFont(IsisTypography.countdownInline, monospaced: true)
                     .monospacedDigit()
                     .foregroundStyle(Color(timer.isCompleted ? palette.primary : palette.textPrimary))
                     .accessibilityIdentifier("banner.countdown")
@@ -340,15 +340,15 @@ struct ActiveTimerBanner: View {
                         onPauseResume()
                     }
                     Button("+1m") { onAddMinute() }
-                        .negativeFont(NegativeTypography.labelMedium)
+                        .isisFont(IsisTypography.labelMedium)
                         .foregroundStyle(Color(palette.textPrimary))
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("banner.addMinute")
                 }
                 IconTap("xmark", label: copy.cdDismissTimer) { onStop() }
             }
-            .padding(.horizontal, NegativeSpacing.screen)
-            .padding(.vertical, NegativeSpacing.m)
+            .padding(.horizontal, IsisSpacing.screen)
+            .padding(.vertical, IsisSpacing.m)
 
             IsisProgressBar(progress: progress, height: 2)
                 .accessibilityLabel(copy.cdTimerProgress)

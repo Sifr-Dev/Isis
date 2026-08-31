@@ -30,10 +30,10 @@
 		1A0000000000000000000093 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 1A0000000000000000000090 /* InfoPlist.strings */; };
 		1A0000000000000000000120 /* IsisDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0000000000000000000071 /* IsisDomain */; };
 		1A0000000000000000000121 /* IsisData in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0000000000000000000072 /* IsisData */; };
-		1A0000000000000000000122 /* NegativeTheme in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0000000000000000000073 /* NegativeTheme */; };
+		1A0000000000000000000122 /* IsisTheme in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0000000000000000000073 /* IsisTheme */; };
 		1A0000000000000000000160 /* IsisDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0000000000000000000071 /* IsisDomain */; };
 		1A0000000000000000000161 /* IsisData in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0000000000000000000072 /* IsisData */; };
-		1A0000000000000000000162 /* NegativeTheme in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0000000000000000000073 /* NegativeTheme */; };
+		1A0000000000000000000162 /* IsisTheme in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0000000000000000000073 /* IsisTheme */; };
 
 		1A0000000000000000000061 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -78,7 +78,7 @@
 			files = (
 				1A0000000000000000000120 /* IsisDomain in Frameworks */,
 				1A0000000000000000000121 /* IsisData in Frameworks */,
-				1A0000000000000000000122 /* NegativeTheme in Frameworks */,
+				1A0000000000000000000122 /* IsisTheme in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -88,7 +88,7 @@
 			files = (
 				1A0000000000000000000160 /* IsisDomain in Frameworks */,
 				1A0000000000000000000161 /* IsisData in Frameworks */,
-				1A0000000000000000000162 /* NegativeTheme in Frameworks */,
+				1A0000000000000000000162 /* IsisTheme in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -285,10 +285,10 @@
 			package = 1A0000000000000000000070 /* XCLocalSwiftPackageReference "IsisCore" */;
 			productName = IsisData;
 		};
-		1A0000000000000000000073 /* NegativeTheme */ = {
+		1A0000000000000000000073 /* IsisTheme */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 1A0000000000000000000070 /* XCLocalSwiftPackageReference "IsisCore" */;
-			productName = NegativeTheme;
+			productName = IsisTheme;
 		};
 		1A0000000000000000000052 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;

@@ -1,5 +1,5 @@
 import SwiftUI
-import NegativeTheme
+import IsisTheme
 
 /// First-run medical and privacy notice, reopened from Settings.
 ///
@@ -20,23 +20,23 @@ public struct DisclaimerView: View {
 
     public var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: NegativeSpacing.screen) {
+            VStack(alignment: .leading, spacing: IsisSpacing.screen) {
                 HStack {
                     Text(copy.appName)
-                        .negativeFont(NegativeTypography.titleLarge)
+                        .isisFont(IsisTypography.titleLarge)
                         .foregroundStyle(Color(palette.textPrimary))
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
                     Button(action: onToggleLanguage) {
                         Text(copy.languageSwapLabel)
-                            .negativeFont(NegativeTypography.labelMedium)
+                            .isisFont(IsisTypography.labelMedium)
                             .foregroundStyle(Color(palette.textPrimary))
-                            .padding(.horizontal, NegativeSpacing.l)
-                            .padding(.vertical, NegativeSpacing.s)
+                            .padding(.horizontal, IsisSpacing.l)
+                            .padding(.vertical, IsisSpacing.s)
                             .background(Color(palette.surfaceSubtle))
-                            .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous))
                             .overlay(
-                                RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous)
+                                RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous)
                                     .strokeBorder(Color(palette.outline), lineWidth: 1)
                             )
                     }
@@ -46,48 +46,48 @@ public struct DisclaimerView: View {
                 }
 
                 Text(copy.disclaimerTitle)
-                    .negativeFont(NegativeTypography.titleLarge)
+                    .isisFont(IsisTypography.titleLarge)
                     .foregroundStyle(Color(palette.textPrimary))
                     .accessibilityIdentifier("disclaimer.title")
 
                 Text(copy.disclaimerIntro)
-                    .negativeFont(NegativeTypography.bodyMedium)
+                    .isisFont(IsisTypography.bodyMedium)
                     .foregroundStyle(Color(palette.textSecondary))
 
                 Text(copy.disclaimerNotAdvice)
-                    .negativeFont(NegativeTypography.bodySmall)
+                    .isisFont(IsisTypography.bodySmall)
                     .foregroundStyle(Color(palette.danger))
-                    .padding(NegativeSpacing.xxl)
+                    .padding(IsisSpacing.xxl)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color(palette.dangerContainer))
-                    .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.card, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: IsisRadius.card, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: NegativeRadius.card, style: .continuous)
+                        RoundedRectangle(cornerRadius: IsisRadius.card, style: .continuous)
                             .strokeBorder(Color(palette.danger), lineWidth: 1)
                     )
 
                 Text(copy.disclaimerEmergency)
-                    .negativeFont(NegativeTypography.bodySmall)
+                    .isisFont(IsisTypography.bodySmall)
                     .fontWeight(.semibold)
                     .foregroundStyle(Color(palette.textPrimary))
 
-                VStack(alignment: .leading, spacing: NegativeSpacing.s) {
+                VStack(alignment: .leading, spacing: IsisSpacing.s) {
                     Text(copy.disclaimerPrivacyTitle)
-                        .negativeFont(NegativeTypography.titleMedium)
+                        .isisFont(IsisTypography.titleMedium)
                         .foregroundStyle(Color(palette.textPrimary))
                     Text(copy.disclaimerPrivacy)
-                        .negativeFont(NegativeTypography.bodySmall)
+                        .isisFont(IsisTypography.bodySmall)
                         .foregroundStyle(Color(palette.textSecondary))
                     Text(copy.disclaimerNetwork)
-                        .negativeFont(NegativeTypography.bodySmall)
+                        .isisFont(IsisTypography.bodySmall)
                         .foregroundStyle(Color(palette.textSecondary))
                 }
-                .padding(NegativeSpacing.xxl)
+                .padding(IsisSpacing.xxl)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color(palette.surface))
-                .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.card, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: IsisRadius.card, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: NegativeRadius.card, style: .continuous)
+                    RoundedRectangle(cornerRadius: IsisRadius.card, style: .continuous)
                         .strokeBorder(Color(palette.outline), lineWidth: 1)
                 )
 
@@ -97,11 +97,11 @@ public struct DisclaimerView: View {
                 .accessibilityIdentifier("disclaimer.accept")
 
                 Text(copy.disclaimerFooter)
-                    .negativeFont(NegativeTypography.labelSmall)
+                    .isisFont(IsisTypography.labelSmall)
                     .foregroundStyle(Color(palette.textSecondary))
             }
-            .padding(.horizontal, NegativeSpacing.section)
-            .padding(.vertical, NegativeSpacing.page)
+            .padding(.horizontal, IsisSpacing.section)
+            .padding(.vertical, IsisSpacing.page)
         }
         .background(Color(palette.background).ignoresSafeArea())
     }

@@ -1,6 +1,6 @@
 import SwiftUI
 import IsisDomain
-import NegativeTheme
+import IsisTheme
 
 /// The daily checklist: progress card, quick wait timers, slot sections with
 /// reminder times, dose cards and the empty state.
@@ -20,7 +20,7 @@ public struct TodayView: View {
 
     public var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: NegativeSpacing.xl) {
+            VStack(alignment: .leading, spacing: IsisSpacing.xl) {
                 progressCard
 
                 if model.checklist.isEmpty {
@@ -60,19 +60,19 @@ public struct TodayView: View {
                     Button {
                         model.resetToday()
                     } label: {
-                        HStack(spacing: NegativeSpacing.xs) {
+                        HStack(spacing: IsisSpacing.xs) {
                             Image(systemName: "arrow.clockwise").font(.system(size: 12, weight: .medium))
-                            Text(copy.resetToday).negativeFont(NegativeTypography.labelMedium)
+                            Text(copy.resetToday).isisFont(IsisTypography.labelMedium)
                         }
                         .foregroundStyle(Color(palette.textSecondary))
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("today.reset")
                 }
-                .padding(.top, NegativeSpacing.xs)
-                .padding(.bottom, NegativeSpacing.page)
+                .padding(.top, IsisSpacing.xs)
+                .padding(.bottom, IsisSpacing.page)
             }
-            .padding(NegativeSpacing.screen)
+            .padding(IsisSpacing.screen)
         }
     }
 
@@ -80,14 +80,14 @@ public struct TodayView: View {
 
     private var progressCard: some View {
         PanelCard {
-            VStack(alignment: .leading, spacing: NegativeSpacing.l) {
+            VStack(alignment: .leading, spacing: IsisSpacing.l) {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(copy.todayProgressTitle)
-                            .negativeFont(NegativeTypography.labelMedium)
+                            .isisFont(IsisTypography.labelMedium)
                             .foregroundStyle(Color(palette.textSecondary))
                         Text("\(progress.completed) / \(progress.total)")
-                            .negativeFont(NegativeTypography.titleLarge)
+                            .isisFont(IsisTypography.titleLarge)
                             .monospacedDigit()
                             .foregroundStyle(Color(palette.textPrimary))
                             // Interpolated numbers otherwise surface as an
@@ -98,9 +98,9 @@ public struct TodayView: View {
                             .accessibilityIdentifier("today.progressCount")
                     }
 
-                    Spacer(minLength: NegativeSpacing.m)
+                    Spacer(minLength: IsisSpacing.m)
 
-                    HStack(spacing: NegativeSpacing.s) {
+                    HStack(spacing: IsisSpacing.s) {
                         ForEach([15, 30, 45], id: \.self) { minutes in
                             Button {
                                 timer.start(
@@ -111,15 +111,15 @@ public struct TodayView: View {
                                 )
                             } label: {
                                 Text("\(minutes)m")
-                                    .negativeFont(NegativeTypography.labelMedium)
+                                    .isisFont(IsisTypography.labelMedium)
                                     .monospacedDigit()
                                     .foregroundStyle(Color(palette.textPrimary))
-                                    .padding(.horizontal, NegativeSpacing.l)
-                                    .padding(.vertical, NegativeSpacing.xs)
+                                    .padding(.horizontal, IsisSpacing.l)
+                                    .padding(.vertical, IsisSpacing.xs)
                                     .background(Color(palette.surface))
-                                    .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous))
+                                    .clipShape(RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous))
                                     .overlay(
-                                        RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous)
+                                        RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous)
                                             .strokeBorder(Color(palette.outline), lineWidth: 1)
                                     )
                             }
@@ -148,17 +148,17 @@ public struct TodayView: View {
 
     private var emptyState: some View {
         PanelCard {
-            VStack(alignment: .leading, spacing: NegativeSpacing.s) {
+            VStack(alignment: .leading, spacing: IsisSpacing.s) {
                 Text(copy.emptyTodayTitle)
-                    .negativeFont(NegativeTypography.titleMedium)
+                    .isisFont(IsisTypography.titleMedium)
                     .foregroundStyle(Color(palette.textPrimary))
                 Text(copy.emptyTodayBody)
-                    .negativeFont(NegativeTypography.bodySmall)
+                    .isisFont(IsisTypography.bodySmall)
                     .foregroundStyle(Color(palette.textSecondary))
                 SecondaryButton(copy.emptyTodayAction, icon: "plus") {
                     model.tab = .medications
                 }
-                .padding(.top, NegativeSpacing.xs)
+                .padding(.top, IsisSpacing.xs)
                 .accessibilityIdentifier("today.emptyAction")
             }
         }
@@ -175,12 +175,12 @@ public struct TodayView: View {
             Spacer()
             if let reminder, reminder.enabled {
                 Text(reminder.timeLabel)
-                    .negativeFont(NegativeTypography.labelSmall)
+                    .isisFont(IsisTypography.labelSmall)
                     .monospacedDigit()
                     .foregroundStyle(Color(palette.textSecondary))
             }
         }
-        .padding(.top, NegativeSpacing.xs)
+        .padding(.top, IsisSpacing.xs)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("today.slot.\(slot.rawValue)")
     }
@@ -212,7 +212,7 @@ struct DoseCard: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: NegativeSpacing.xl) {
+        HStack(alignment: .top, spacing: IsisSpacing.xl) {
             Button(action: onToggle) {
                 Image(systemName: entry.isCompleted ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 22, weight: .regular))
@@ -227,10 +227,10 @@ struct DoseCard: View {
             .accessibilityAddTraits(entry.isCompleted ? [.isSelected] : [])
             .accessibilityIdentifier("today.dose.\(entry.entryKey)")
 
-            VStack(alignment: .leading, spacing: NegativeSpacing.m) {
+            VStack(alignment: .leading, spacing: IsisSpacing.m) {
                 HStack(alignment: .top) {
                     Text(med.displayName(copy.language))
-                        .negativeFont(NegativeTypography.titleMedium)
+                        .isisFont(IsisTypography.titleMedium)
                         .strikethrough(entry.isCompleted || entry.isCourseExpired)
                         .foregroundStyle(Color(entry.isCompleted ? palette.textSecondary : palette.textPrimary))
                         .accessibilityIdentifier("today.doseName.\(entry.entryKey)")
@@ -244,7 +244,7 @@ struct DoseCard: View {
                 }
 
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: NegativeSpacing.s) {
+                    HStack(spacing: IsisSpacing.s) {
                         PillTag(med.targetZone.label(copy.language))
                         PillTag(med.displayDose(copy.language))
                         if let maxDays = med.maxDays {
@@ -255,18 +255,18 @@ struct DoseCard: View {
 
                 if entry.isCourseExpired {
                     Text(copy.courseLimitReached(med.maxDays ?? 0))
-                        .negativeFont(NegativeTypography.bodySmall)
+                        .isisFont(IsisTypography.bodySmall)
                         .fontWeight(.semibold)
                         .foregroundStyle(Color(palette.danger))
                 } else {
                     Text(med.displayInstructions(copy.language))
-                        .negativeFont(NegativeTypography.bodySmall)
+                        .isisFont(IsisTypography.bodySmall)
                         .foregroundStyle(Color(palette.textSecondary))
 
                     let safety = med.displaySafetyNote(copy.language)
                     if !safety.isEmpty {
                         Text(safety)
-                            .negativeFont(NegativeTypography.labelSmall)
+                            .isisFont(IsisTypography.labelSmall)
                             .foregroundStyle(Color(palette.amber))
                     }
 
@@ -274,18 +274,18 @@ struct DoseCard: View {
                         SecondaryButton(copy.waitTimerButton(minutes), icon: "timer") {
                             onStartWaitTimer()
                         }
-                        .padding(.top, NegativeSpacing.xxs)
+                        .padding(.top, IsisSpacing.xxs)
                         .accessibilityIdentifier("today.waitTimer.\(entry.entryKey)")
                     }
                 }
             }
         }
-        .padding(NegativeSpacing.xxl)
+        .padding(IsisSpacing.xxl)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(backgroundColor)
-        .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.card, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: IsisRadius.card, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: NegativeRadius.card, style: .continuous)
+            RoundedRectangle(cornerRadius: IsisRadius.card, style: .continuous)
                 .strokeBorder(borderColor, lineWidth: 1)
         )
     }

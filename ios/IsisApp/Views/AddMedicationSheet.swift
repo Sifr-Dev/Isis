@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 import IsisDomain
-import NegativeTheme
+import IsisTheme
 
 /// The add/edit medication sheet. Field defaults and validation mirror the
 /// Android `AddMedicationSheet` exactly, including the minimum-one-slot rule and
@@ -56,9 +56,9 @@ public struct AddMedicationSheet: View {
     public var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: NegativeSpacing.xl) {
+                VStack(alignment: .leading, spacing: IsisSpacing.xl) {
                     Text(copy.addSheetTitle)
-                        .negativeFont(NegativeTypography.titleLarge)
+                        .isisFont(IsisTypography.titleLarge)
                         .foregroundStyle(Color(palette.textPrimary))
                         .accessibilityAddTraits(.isHeader)
 
@@ -73,7 +73,7 @@ public struct AddMedicationSheet: View {
 
                     FieldLabel(copy.targetZoneLabel)
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: NegativeSpacing.s) {
+                        HStack(spacing: IsisSpacing.s) {
                             ForEach(TargetZone.allCases, id: \.self) { zone in
                                 ChoiceChip(zone.label(copy.language), isSelected: selectedZone == zone) {
                                     selectedZone = zone
@@ -85,7 +85,7 @@ public struct AddMedicationSheet: View {
 
                     FieldLabel(copy.slotsLabel)
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: NegativeSpacing.s) {
+                        HStack(spacing: IsisSpacing.s) {
                             ForEach(DaySlot.allCases, id: \.self) { slot in
                                 ChoiceChip(slot.title(copy.language), isSelected: selectedSlots.contains(slot)) {
                                     toggleSlot(slot)
@@ -95,7 +95,7 @@ public struct AddMedicationSheet: View {
                         }
                     }
 
-                    HStack(spacing: NegativeSpacing.m) {
+                    HStack(spacing: IsisSpacing.m) {
                         IsisTextField(copy.courseDaysLabel, text: Binding(
                             get: { courseDaysText },
                             set: { courseDaysText = $0.filter(\.isNumber) }
@@ -120,10 +120,10 @@ public struct AddMedicationSheet: View {
                     }
                     .accessibilityIdentifier("add.save")
 
-                    Spacer(minLength: NegativeSpacing.page)
+                    Spacer(minLength: IsisSpacing.page)
                 }
-                .padding(.horizontal, NegativeSpacing.screen)
-                .padding(.vertical, NegativeSpacing.l)
+                .padding(.horizontal, IsisSpacing.screen)
+                .padding(.vertical, IsisSpacing.l)
             }
             .background(Color(palette.background).ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
