@@ -167,7 +167,7 @@ final class IsisUITests: XCTestCase {
 
         // The public FDA/NLM responses vary, so the contract is that the search
         // settles deterministically into results, an empty state with a manual
-        // fallback, or an offline error — never an endless spinner.
+        // fallback, or an offline error, never an endless spinner.
         let addManually = app.buttons["medications.addManually"]
         let failed = app.staticTexts["medications.error"]
         let anyResult = app.descendants(matching: .any)

@@ -355,7 +355,7 @@ object CanonicalDrugSearchService {
             }
 
             val arOverview = arabicHint?.arabicSummary
-                ?: "نشرة دوائية رسمية مسجلة في هيئة الغذاء والدواء الأمريكية (U.S. FDA) للمادة الفعالة ($generic) — طريقة الاستخدام: $route."
+                ?: "نشرة دوائية رسمية مسجلة في هيئة الغذاء والدواء الأمريكية (U.S. FDA) للمادة الفعالة ($generic): طريقة الاستخدام: $route."
 
             val monograph = DrugMonograph(
                 sourceAuthority = "U.S. FDA Structured Product Labeling (OpenFDA)",
@@ -417,7 +417,7 @@ object CanonicalDrugSearchService {
                 if (name.isBlank()) continue
 
                 val arSummary = arabicHint?.arabicSummary
-                    ?: "مرجع دوائي معتمد من المكتبة الوطنية الأمريكية للطب (NIH / NLM RxNorm) — الرمز المرجعي RxCUI: $rxcui."
+                    ?: "مرجع دوائي معتمد من المكتبة الوطنية الأمريكية للطب (NIH / NLM RxNorm): الرمز المرجعي RxCUI: $rxcui."
 
                 val monograph = DrugMonograph(
                     sourceAuthority = "U.S. National Library of Medicine (NIH / RxNorm)",
