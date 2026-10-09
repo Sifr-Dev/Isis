@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/brand/product.svg" alt="Isis" width="64" height="64"></p>
+
 # Isis
 
 Isis keeps a personal medication and topical regimen on schedule. It is a daily
@@ -184,6 +186,8 @@ docs/                      Architecture, verification, limits
   host, and what was not.
 - [Limits](docs/limits.md): clinical scope, notification reliability, backup,
   and platform gaps.
+
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/isis/">Isis</a> · part of <a href="https://sifr.is-a.dev">Sifr</a></sub></p>
 
 ## License
 
