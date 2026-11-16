@@ -1,5 +1,7 @@
 # Verification
 
+**English** | [العربية](ar/verification.md)
+
 This page records what was actually built and executed, on which host, and what
 remains unverified. Nothing here is inferred from configuration.
 

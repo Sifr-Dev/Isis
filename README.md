@@ -186,6 +186,8 @@ docs/                      Architecture, verification, limits
   host, and what was not.
 - [Limits](docs/limits.md): clinical scope, notification reliability, backup,
   and platform gaps.
+- [Arabic editions](docs/ar/architecture.md): the same documents in Arabic,
+  starting with the architecture page.
 
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/isis/">Isis</a> · part of <a href="https://sifr.is-a.dev">Sifr</a></sub></p>
 

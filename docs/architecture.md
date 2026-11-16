@@ -1,5 +1,7 @@
 # Architecture
 
+**English** | [العربية](ar/architecture.md)
+
 Isis has two native front ends over the same behavioural contract. Android is
 Kotlin with Jetpack Compose. iOS is SwiftUI over a portable Swift package. The
 domain rules, storage keys, and timer arithmetic are duplicated by design so each
