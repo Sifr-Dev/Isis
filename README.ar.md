@@ -193,6 +193,6 @@ docs/                      المعمارية والتحقق والحدود
 MIT. راجع [LICENSE](LICENSE).
 
 المؤلف: Mohamed Salahy
-`<264395179+mohamedsalahi@users.noreply.github.com>`
+`<salahy@tutanota.com>`
 
 </div>
