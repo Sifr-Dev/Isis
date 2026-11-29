@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Isis</string>
+
+    <!-- Notification channels -->
+    <string name="channel_reminders_name">Dose reminders</string>
+    <string name="channel_reminders_description">Scheduled daily reminders for each regimen slot.</string>
+    <string name="channel_timers_name">Active countdowns</string>
+    <string name="channel_timers_description">Silent, ongoing countdown for absorption and drying timers.</string>
+    <string name="channel_timer_alerts_name">Timer alerts</string>
+    <string name="channel_timer_alerts_description">Alert when an absorption or drying timer completes.</string>
+
+    <string name="timer_no_active">No active countdown</string>
+
+    <!-- Accessibility descriptions -->
+    <string name="cd_toggle_dose">Toggle dose completion</string>
+    <string name="cd_open_journal">Read full drug journal</string>
+    <string name="cd_remove_medication">Remove medication</string>
+    <string name="cd_change_language">Change language</string>
+    <string name="cd_change_theme">Change appearance</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_search">Search drug databases</string>
+    <string name="cd_clear_filter">Clear monograph filter</string>
+    <string name="cd_pause_resume">Pause or resume countdown</string>
+    <string name="cd_dismiss_timer">Stop countdown</string>
+    <string name="cd_timer_progress">Countdown progress</string>
 </resources>

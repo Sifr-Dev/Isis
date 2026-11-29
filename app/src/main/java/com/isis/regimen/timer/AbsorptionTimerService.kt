@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.os.VibrationEffect
@@ -11,6 +12,7 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.ServiceCompat
 import com.isis.regimen.MainActivity
 import com.isis.regimen.R
 import com.isis.regimen.data.RegimenRepository
@@ -21,6 +23,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,15 +33,17 @@ import kotlinx.coroutines.launch
 
 class AbsorptionTimerService : Service() {
 
-    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var tickerJob: Job? = null
     private lateinit var repository: RegimenRepository
 
     companion object {
         const val ACTION_START = "com.isis.regimen.timer.START"
+        const val ACTION_RESUME = "com.isis.regimen.timer.RESUME"
         const val ACTION_PAUSE_RESUME = "com.isis.regimen.timer.PAUSE_RESUME"
         const val ACTION_ADD_MINUTE = "com.isis.regimen.timer.ADD_MINUTE"
         const val ACTION_STOP = "com.isis.regimen.timer.STOP"
+        const val ACTION_ALARM_FIRED = "com.isis.regimen.timer.ALARM_FIRED"
 
         const val EXTRA_ID = "timer_id"
         const val EXTRA_LABEL_EN = "timer_label_en"
@@ -47,20 +52,31 @@ class AbsorptionTimerService : Service() {
 
         private const val ONGOING_NOTIF_ID = 701
         private const val DONE_NOTIF_ID = 702
+        private const val REQUEST_OPEN = 711
+        private const val REQUEST_PAUSE = 712
+        private const val REQUEST_EXTEND = 713
+        private const val REQUEST_STOP = 714
 
         private val _timerFlow = MutableStateFlow<ActiveTimerState?>(null)
         val timerFlow: StateFlow<ActiveTimerState?> = _timerFlow.asStateFlow()
 
-        fun formatSeconds(sec: Int): String {
-            val safe = sec.coerceAtLeast(0)
-            val m = safe / 60
-            val s = safe % 60
-            return "%02d:%02d".format(m, s)
-        }
+        fun formatSeconds(sec: Int): String = TimerMath.formatSeconds(sec)
 
+        /**
+         * Restores the persisted countdown into the UI and, when it is still
+         * running, asks the service to re-attach so an app restart does not
+         * silently kill an active timer.
+         */
         fun syncFromStorage(context: Context) {
+            val stored = RegimenRepository(context).getActiveTimer()
             if (_timerFlow.value == null) {
-                _timerFlow.value = RegimenRepository(context).getActiveTimer()
+                _timerFlow.value = stored
+            }
+            if (stored != null && stored.isRunning && !stored.isCompleted) {
+                val intent = Intent(context, AbsorptionTimerService::class.java).apply {
+                    action = ACTION_RESUME
+                }
+                runCatching { context.startForegroundService(intent) }
             }
         }
 
@@ -71,12 +87,13 @@ class AbsorptionTimerService : Service() {
             labelAr: String,
             durationMinutes: Int
         ) {
+            val seconds = TimerMath.sanitizeDuration(durationMinutes * 60)
             val intent = Intent(context, AbsorptionTimerService::class.java).apply {
                 action = ACTION_START
                 putExtra(EXTRA_ID, id)
                 putExtra(EXTRA_LABEL_EN, labelEn)
                 putExtra(EXTRA_LABEL_AR, labelAr)
-                putExtra(EXTRA_SECONDS, durationMinutes * 60)
+                putExtra(EXTRA_SECONDS, seconds)
             }
             context.startForegroundService(intent)
         }
@@ -85,7 +102,9 @@ class AbsorptionTimerService : Service() {
             val intent = Intent(context, AbsorptionTimerService::class.java).apply {
                 this.action = action
             }
-            context.startService(intent)
+            // Foreground-service PendingIntent path keeps controls usable from the
+            // notification even while the app is in the background.
+            context.startForegroundService(intent)
         }
     }
 
@@ -96,89 +115,179 @@ class AbsorptionTimerService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
+        if (_timerFlow.value == null) {
+            _timerFlow.value = repository.getActiveTimer()
+        }
+        val action = intent?.action
+
+        // All control entry points arrive through startForegroundService (UI and
+        // notification actions), so the service must post a foreground
+        // notification even when the command turns out to be a no-op.
+        val current = _timerFlow.value
+        startForegroundCompat(
+            if (current != null) buildOngoingNotification(current)
+            else buildPlaceholderNotification()
+        )
+
+        when (action) {
             ACTION_START -> {
                 val id = intent.getStringExtra(EXTRA_ID) ?: "custom"
                 val labelEn = intent.getStringExtra(EXTRA_LABEL_EN) ?: "Absorption Window"
                 val labelAr = intent.getStringExtra(EXTRA_LABEL_AR) ?: "فترة الامتصاص"
-                val totalSec = intent.getIntExtra(EXTRA_SECONDS, 45 * 60).coerceAtLeast(10)
-
+                val totalSec = TimerMath.sanitizeDuration(
+                    intent.getIntExtra(EXTRA_SECONDS, 45 * 60)
+                )
                 val state = ActiveTimerState(
                     id = id,
                     labelEn = labelEn,
                     labelAr = labelAr,
                     totalSeconds = totalSec,
                     remainingSeconds = totalSec,
+                    endEpochMillis = TimerMath.endTimeFromNow(System.currentTimeMillis(), totalSec),
                     isRunning = true,
                     isCompleted = false
                 )
                 updateState(state)
-                startForeground(ONGOING_NOTIF_ID, buildOngoingNotification(state))
+                startForegroundCompat(buildOngoingNotification(state))
                 startTicker()
+                TimerAlarmScheduler.schedule(this, state.endEpochMillis)
+            }
+
+            ACTION_RESUME, ACTION_ALARM_FIRED, null -> {
+                val cur = _timerFlow.value
+                if (cur == null || cur.isCompleted) {
+                    stopSelfSafely()
+                    return START_NOT_STICKY
+                }
+                val remaining = if (cur.isRunning) {
+                    TimerMath.remainingSecondsAt(
+                        if (cur.endEpochMillis > 0) cur.endEpochMillis
+                        else TimerMath.resumedEndTime(System.currentTimeMillis(), cur.remainingSeconds),
+                        System.currentTimeMillis()
+                    )
+                } else {
+                    cur.remainingSeconds
+                }
+                if (cur.isRunning && remaining <= 0) {
+                    finish(cur)
+                } else if (cur.isRunning) {
+                    val refreshed = if (cur.endEpochMillis > 0) {
+                        cur.copy(remainingSeconds = remaining)
+                    } else {
+                        val end = TimerMath.resumedEndTime(System.currentTimeMillis(), remaining)
+                        cur.copy(remainingSeconds = remaining, endEpochMillis = end)
+                    }
+                    updateState(refreshed)
+                    startForegroundCompat(buildOngoingNotification(refreshed))
+                    startTicker()
+                    TimerAlarmScheduler.schedule(this, refreshed.endEpochMillis)
+                }
             }
 
             ACTION_PAUSE_RESUME -> {
-                val cur = _timerFlow.value ?: return START_NOT_STICKY
-                if (cur.isCompleted) return START_NOT_STICKY
-                val updated = cur.copy(isRunning = !cur.isRunning)
-                updateState(updated)
-                if (updated.isRunning) {
-                    startTicker()
-                } else {
-                    tickerJob?.cancel()
+                val cur = _timerFlow.value
+                if (cur == null || cur.isCompleted) {
+                    stopSelfSafely()
+                    return START_NOT_STICKY
                 }
-                NotificationManagerCompat.from(this)
-                    .notify(ONGOING_NOTIF_ID, buildOngoingNotification(updated))
+                if (cur.isRunning) {
+                    val remaining = TimerMath.remainingSecondsAt(
+                        cur.endEpochMillis,
+                        System.currentTimeMillis()
+                    )
+                    tickerJob?.cancel()
+                    TimerAlarmScheduler.cancel(this)
+                    val paused = cur.copy(
+                        remainingSeconds = remaining,
+                        endEpochMillis = 0L,
+                        isRunning = false
+                    )
+                    updateState(paused)
+                    notifyOngoing(paused)
+                } else {
+                    val remaining = cur.remainingSeconds.coerceAtLeast(0)
+                    if (remaining <= 0) {
+                        finish(cur)
+                        return START_NOT_STICKY
+                    }
+                    val resumed = cur.copy(
+                        endEpochMillis = TimerMath.resumedEndTime(
+                            System.currentTimeMillis(),
+                            remaining
+                        ),
+                        isRunning = true,
+                        isCompleted = false
+                    )
+                    updateState(resumed)
+                    notifyOngoing(resumed)
+                    startTicker()
+                    TimerAlarmScheduler.schedule(this, resumed.endEpochMillis)
+                }
             }
 
             ACTION_ADD_MINUTE -> {
                 val cur = _timerFlow.value ?: return START_NOT_STICKY
-                val updated = cur.copy(
-                    totalSeconds = cur.totalSeconds + 60,
-                    remainingSeconds = cur.remainingSeconds + 60,
-                    isCompleted = false
-                )
+                if (cur.isCompleted) return START_NOT_STICKY
+                val updated = if (cur.isRunning) {
+                    val end = TimerMath.extendedEndTime(
+                        cur.endEpochMillis,
+                        System.currentTimeMillis(),
+                        60
+                    )
+                    cur.copy(
+                        totalSeconds = cur.totalSeconds + 60,
+                        endEpochMillis = end,
+                        remainingSeconds = TimerMath.remainingSecondsAt(end, System.currentTimeMillis())
+                    )
+                } else {
+                    cur.copy(
+                        totalSeconds = cur.totalSeconds + 60,
+                        remainingSeconds = cur.remainingSeconds + 60
+                    )
+                }
                 updateState(updated)
-                NotificationManagerCompat.from(this)
-                    .notify(ONGOING_NOTIF_ID, buildOngoingNotification(updated))
+                notifyOngoing(updated)
+                if (updated.isRunning) {
+                    startTicker()
+                    TimerAlarmScheduler.schedule(this, updated.endEpochMillis)
+                }
             }
 
             ACTION_STOP -> {
                 tickerJob?.cancel()
-                updateState(null)
-                stopForeground(STOP_FOREGROUND_REMOVE)
+                TimerAlarmScheduler.cancel(this)
+                _timerFlow.value = null
+                repository.saveActiveTimer(null)
+                ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
                 stopSelf()
             }
         }
-        return START_NOT_STICKY
+        return START_STICKY
     }
 
     private fun startTicker() {
         tickerJob?.cancel()
         tickerJob = serviceScope.launch {
             while (isActive) {
-                delay(1000L)
                 val cur = _timerFlow.value ?: break
                 if (!cur.isRunning || cur.isCompleted) break
 
-                val nextRem = (cur.remainingSeconds - 1).coerceAtLeast(0)
-                if (nextRem == 0) {
-                    val doneState = cur.copy(
-                        remainingSeconds = 0,
-                        isRunning = false,
-                        isCompleted = true
-                    )
-                    updateState(doneState)
-                    onTimerFinished(doneState)
-                    stopForeground(STOP_FOREGROUND_REMOVE)
-                    stopSelf()
+                val remaining = TimerMath.remainingSecondsAt(
+                    cur.endEpochMillis,
+                    System.currentTimeMillis()
+                )
+                if (remaining <= 0) {
+                    finish(cur)
                     break
-                } else {
-                    val runningState = cur.copy(remainingSeconds = nextRem)
-                    updateState(runningState)
-                    NotificationManagerCompat.from(this@AbsorptionTimerService)
-                        .notify(ONGOING_NOTIF_ID, buildOngoingNotification(runningState))
                 }
+                if (remaining != cur.remainingSeconds) {
+                    val running = cur.copy(remainingSeconds = remaining)
+                    updateState(running)
+                    notifyOngoing(running)
+                }
+                // Poll faster than one second so the displayed second changes
+                // on time without accumulating coroutine-delay drift.
+                delay(400L)
             }
         }
     }
@@ -188,10 +297,32 @@ class AbsorptionTimerService : Service() {
         repository.saveActiveTimer(state)
     }
 
+    private fun finish(cur: ActiveTimerState) {
+        val doneState = cur.copy(
+            remainingSeconds = 0,
+            endEpochMillis = 0L,
+            isRunning = false,
+            isCompleted = true
+        )
+        tickerJob?.cancel()
+        TimerAlarmScheduler.cancel(this)
+        updateState(doneState)
+        onTimerFinished(doneState)
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    private fun notifyOngoing(state: ActiveTimerState) {
+        if (!NotificationHelper.canPostNotifications(this)) return
+        NotificationManagerCompat.from(this)
+            .notify(ONGOING_NOTIF_ID, buildOngoingNotification(state))
+    }
+
     private fun onTimerFinished(state: ActiveTimerState) {
         if (repository.isVibrationEnabled()) {
             triggerCompletionVibration()
         }
+        if (!NotificationHelper.canPostNotifications(this)) return
         val lang = repository.getLanguage()
         val title = if (lang == AppLanguage.AR) {
             "اكتمل المؤقت: ${state.labelAr}"
@@ -199,37 +330,37 @@ class AbsorptionTimerService : Service() {
             "Timer Complete: ${state.labelEn}"
         }
         val body = if (lang == AppLanguage.AR) {
-            "انتهت فترة الانتظار والامتصاص. يمكنك الانتقال للخطوة التالية بأمان."
+            "انتهت فترة الانتظار والامتصاص. يمكنك الانتقال للخطوة التالية."
         } else {
-            "Absorption wait window finished. You can safely proceed to the next step."
+            "Absorption wait window finished. You can proceed to the next step."
         }
 
         val openIntent = PendingIntent.getActivity(
             this,
-            710,
+            REQUEST_OPEN + 10,
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val doneNotif = NotificationCompat.Builder(this, NotificationHelper.CHANNEL_TIMERS)
+        val doneNotif = NotificationCompat.Builder(this, NotificationHelper.CHANNEL_TIMER_ALERTS)
             .setSmallIcon(R.drawable.ic_stat_isis)
             .setContentTitle(title)
             .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setAutoCancel(true)
             .setContentIntent(openIntent)
             .build()
 
-        try {
+        runCatching {
             NotificationManagerCompat.from(this).notify(DONE_NOTIF_ID, doneNotif)
-        } catch (_: SecurityException) {
-            // Ignored if notification permission was revoked
         }
     }
 
     private fun triggerCompletionVibration() {
-        try {
+        runCatching {
             val pattern = longArrayOf(0, 250, 150, 350)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 val vm = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
@@ -239,28 +370,95 @@ class AbsorptionTimerService : Service() {
                 val v = getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
                 v.vibrate(VibrationEffect.createWaveform(pattern, -1))
             }
-        } catch (_: Exception) {
-            // Hardware vibrator unavailable
         }
     }
 
-    private fun buildOngoingNotification(state: ActiveTimerState) =
-        NotificationCompat.Builder(this, NotificationHelper.CHANNEL_TIMERS)
+    private fun buildOngoingNotification(state: ActiveTimerState): android.app.Notification {
+        val lang = repository.getLanguage()
+        val pausedLabel = if (lang == AppLanguage.AR) "استئناف" else "Resume"
+        val pauseLabel = if (lang == AppLanguage.AR) "إيقاف مؤقت" else "Pause"
+        val stopLabel = if (lang == AppLanguage.AR) "إنهاء" else "Stop"
+
+        val progress = (TimerMath.progress(state.totalSeconds, state.remainingSeconds) * 100).toInt()
+
+        return NotificationCompat.Builder(this, NotificationHelper.CHANNEL_TIMERS)
             .setSmallIcon(R.drawable.ic_stat_isis)
-            .setContentTitle(state.displayLabel(repository.getLanguage()))
-            .setContentText(formatSeconds(state.remainingSeconds))
+            .setContentTitle(state.displayLabel(lang))
+            .setContentText(TimerMath.formatSeconds(state.remainingSeconds))
+            .setStyle(
+                NotificationCompat.BigTextStyle().bigText(
+                    if (state.isRunning) {
+                        if (lang == AppLanguage.AR) "قيد العد التنازلي"
+                        else "Countdown running"
+                    } else {
+                        if (lang == AppLanguage.AR) "متوقف مؤقتاً" else "Paused"
+                    }
+                )
+            )
             .setOnlyAlertOnce(true)
             .setOngoing(true)
+            .setSilent(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
+            .setProgress(100, progress, false)
             .setContentIntent(
                 PendingIntent.getActivity(
                     this,
-                    711,
+                    REQUEST_OPEN,
                     Intent(this, MainActivity::class.java),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
             )
+            .addAction(
+                0,
+                if (state.isRunning) pauseLabel else pausedLabel,
+                controlPendingIntent(REQUEST_PAUSE, ACTION_PAUSE_RESUME)
+            )
+            .addAction(0, "+1m", controlPendingIntent(REQUEST_EXTEND, ACTION_ADD_MINUTE))
+            .addAction(0, stopLabel, controlPendingIntent(REQUEST_STOP, ACTION_STOP))
             .build()
+    }
+
+    private fun buildPlaceholderNotification(): android.app.Notification =
+        NotificationCompat.Builder(this, NotificationHelper.CHANNEL_TIMERS)
+            .setSmallIcon(R.drawable.ic_stat_isis)
+            .setContentTitle(getString(R.string.app_name))
+            .setContentText(getString(R.string.timer_no_active))
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .build()
+
+    private fun controlPendingIntent(requestCode: Int, action: String): PendingIntent =
+        PendingIntent.getForegroundService(
+            this,
+            requestCode,
+            Intent(this, AbsorptionTimerService::class.java).apply { this.action = action },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+    private fun startForegroundCompat(notification: android.app.Notification) {
+        val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+        } else {
+            0
+        }
+        ServiceCompat.startForeground(this, ONGOING_NOTIF_ID, notification, type)
+    }
+
+    private fun stopSelfSafely() {
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    override fun onDestroy() {
+        tickerJob?.cancel()
+        serviceScope.cancel()
+        // A new instance gets a fresh scope; cancel() would otherwise leave this
+        // service unable to restart if the system reuses the object.
+        serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        super.onDestroy()
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 }

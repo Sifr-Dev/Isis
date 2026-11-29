@@ -38,7 +38,10 @@ enum class DaySlot(
 
     companion object {
         fun fromId(id: String?): DaySlot =
-            entries.firstOrNull { it.id == id } ?: MORNING
+            fromIdOrNull(id) ?: MORNING
+
+        fun fromIdOrNull(id: String?): DaySlot? =
+            entries.firstOrNull { it.id == id }
     }
 }
 
@@ -226,6 +229,8 @@ data class ActiveTimerState(
     val labelAr: String,
     val totalSeconds: Int,
     val remainingSeconds: Int,
+    /** Wall-clock deadline used to keep the countdown accurate across ticks/process death. */
+    val endEpochMillis: Long = 0L,
     val isRunning: Boolean,
     val isCompleted: Boolean
 ) {
@@ -238,7 +243,13 @@ data class ReminderConfig(
     val hour: Int,
     val minute: Int,
     val enabled: Boolean
-)
+) {
+    /** Reminder times are user input; always persist a valid clock time. */
+    fun normalized(): ReminderConfig = copy(
+        hour = hour.coerceIn(0, 23),
+        minute = minute.coerceIn(0, 59)
+    )
+}
 
 object DefaultRegimenCatalog {
 

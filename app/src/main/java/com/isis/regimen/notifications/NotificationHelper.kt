@@ -8,47 +8,93 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.isis.regimen.MainActivity
 import com.isis.regimen.R
 import com.isis.regimen.data.RegimenRepository
-import com.isis.regimen.model.AppLanguage
 import com.isis.regimen.model.DaySlot
 import com.isis.regimen.model.ReminderConfig
-import java.util.Calendar
+import java.time.ZoneId
 
 object NotificationHelper {
 
     const val CHANNEL_REMINDERS = "isis_dose_reminders"
     const val CHANNEL_TIMERS = "isis_absorption_timers"
+    const val CHANNEL_TIMER_ALERTS = "isis_timer_alerts"
     const val EXTRA_SLOT_ID = "extra_slot_id"
+
+    private const val REQUEST_ALARM_BASE = 100
+    private const val REQUEST_OPEN_BASE = 200
+    private const val REQUEST_ACTION_BASE = 300
+    private const val NOTIFICATION_REMINDER_BASE = 500
+    private const val NOTIFICATION_TEST = 999
 
     fun createNotificationChannels(context: Context) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         val reminderChannel = NotificationChannel(
             CHANNEL_REMINDERS,
-            "Scheduled Dose Reminders",
+            context.getString(R.string.channel_reminders_name),
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Daily reminders for morning, midday, evening, and bedtime medications"
+            description = context.getString(R.string.channel_reminders_description)
             enableVibration(true)
         }
 
-        val timerChannel = NotificationChannel(
+        // Ongoing countdown: silent and low priority. Completion alerts use a
+        // separate high-importance channel so a user can mute one without losing
+        // the other.
+        val ongoingChannel = NotificationChannel(
             CHANNEL_TIMERS,
-            "Absorption & Wait Timers",
+            context.getString(R.string.channel_timers_name),
+            NotificationManager.IMPORTANCE_LOW
+        ).apply {
+            description = context.getString(R.string.channel_timers_description)
+            setShowBadge(false)
+        }
+
+        val alertChannel = NotificationChannel(
+            CHANNEL_TIMER_ALERTS,
+            context.getString(R.string.channel_timer_alerts_name),
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Live countdowns and completion alerts for topical drying windows"
+            description = context.getString(R.string.channel_timer_alerts_description)
             enableVibration(true)
         }
 
         manager.createNotificationChannel(reminderChannel)
-        manager.createNotificationChannel(timerChannel)
+        manager.createNotificationChannel(ongoingChannel)
+        manager.createNotificationChannel(alertChannel)
+    }
+
+    fun canPostNotifications(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return false
+        }
+        return NotificationManagerCompat.from(context).areNotificationsEnabled()
+    }
+
+    fun canScheduleExactAlarms(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
+        val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        return manager.canScheduleExactAlarms()
+    }
+
+    /** Settings screen where the user can grant exact-alarm access on Android 12+. */
+    fun exactAlarmSettingsIntent(context: Context): Intent? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+        return Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+            data = Uri.parse("package:${context.packageName}")
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
     }
 
     fun scheduleAllEnabledReminders(context: Context, repo: RegimenRepository) {
@@ -61,89 +107,86 @@ object NotificationHelper {
         }
     }
 
-    fun scheduleSlotAlarm(context: Context, config: ReminderConfig) {
+    /**
+     * Schedules the next occurrence of a daily reminder. Falls back to an
+     * inexact, doze-friendly alarm when exact-alarm access is unavailable.
+     */
+    fun scheduleSlotAlarm(context: Context, config: ReminderConfig): Long {
+        val normalized = config.normalized()
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val intent = Intent(context, ReminderReceiver::class.java).apply {
-            putExtra(EXTRA_SLOT_ID, config.slot.id)
-        }
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            config.slot.ordinal + 100,
-            intent,
+            REQUEST_ALARM_BASE + normalized.slot.ordinal,
+            Intent(context, ReminderReceiver::class.java).apply {
+                putExtra(EXTRA_SLOT_ID, normalized.slot.id)
+            },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val cal = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, config.hour)
-            set(Calendar.MINUTE, config.minute)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-            if (timeInMillis <= System.currentTimeMillis()) {
-                add(Calendar.DAY_OF_YEAR, 1)
-            }
-        }
+        val triggerAt = ReminderSchedule.nextTriggerMillis(
+            nowEpochMillis = System.currentTimeMillis(),
+            zone = ZoneId.systemDefault(),
+            hour = normalized.hour,
+            minute = normalized.minute
+        )
 
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
-                alarmManager.setAndAllowWhileIdle(
+            if (canScheduleExactAlarms(context)) {
+                alarmManager.setExactAndAllowWhileIdle(
                     AlarmManager.RTC_WAKEUP,
-                    cal.timeInMillis,
+                    triggerAt,
                     pendingIntent
                 )
             } else {
-                alarmManager.setExactAndAllowWhileIdle(
+                alarmManager.setAndAllowWhileIdle(
                     AlarmManager.RTC_WAKEUP,
-                    cal.timeInMillis,
+                    triggerAt,
                     pendingIntent
                 )
             }
         } catch (_: SecurityException) {
-            alarmManager.set(AlarmManager.RTC_WAKEUP, cal.timeInMillis, pendingIntent)
+            alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
         }
+        return triggerAt
     }
 
     fun cancelSlotAlarm(context: Context, slot: DaySlot) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val intent = Intent(context, ReminderReceiver::class.java)
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            slot.ordinal + 100,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
+            REQUEST_ALARM_BASE + slot.ordinal,
+            Intent(context, ReminderReceiver::class.java),
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+        ) ?: return
         alarmManager.cancel(pendingIntent)
+        pendingIntent.cancel()
     }
 
-    fun showSlotReminderNotification(context: Context, slot: DaySlot) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            return
-        }
-
+    /** Returns true when a notification was actually posted. */
+    fun showSlotReminderNotification(context: Context, slot: DaySlot): Boolean {
         val repo = RegimenRepository(context)
-        val lang = repo.getLanguage()
-        val entries = repo.getDailyChecklist().filter { it.slot == slot && !it.isCourseExpired && !it.isCompleted }
-        if (entries.isEmpty()) return
-
-        val title = if (lang == AppLanguage.AR) {
-            "إيزيس • موعد جرعات ${slot.titleAr}"
-        } else {
-            "Isis • ${slot.titleEn} Regimen Due"
-        }
-
-        val summary = entries.joinToString(" • ") { it.medication.displayName(lang) }
+        val language = repo.getLanguage()
+        val entries = repo.getDailyChecklist()
+            .filter { it.slot == slot && !it.isCourseExpired && !it.isCompleted }
+        val content = ReminderContent.forSlot(
+            slot = slot,
+            language = language,
+            medicationNames = entries.map { it.medication.displayName(language) }
+        ) ?: return false
+        if (!canPostNotifications(context)) return false
 
         val openIntent = PendingIntent.getActivity(
             context,
-            slot.ordinal + 200,
-            Intent(context, MainActivity::class.java),
+            REQUEST_OPEN_BASE + slot.ordinal,
+            Intent(context, MainActivity::class.java).apply {
+                putExtra(EXTRA_SLOT_ID, slot.id)
+            },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val completeSlotIntent = PendingIntent.getBroadcast(
             context,
-            slot.ordinal + 300,
+            REQUEST_ACTION_BASE + slot.ordinal,
             Intent(context, ActionReceiver::class.java).apply {
                 action = ActionReceiver.ACTION_COMPLETE_SLOT
                 putExtra(EXTRA_SLOT_ID, slot.id)
@@ -151,33 +194,38 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val actionLabel = if (lang == AppLanguage.AR) "تحديد الكل كمكتمل" else "Mark Slot Done"
-
         val notification = NotificationCompat.Builder(context, CHANNEL_REMINDERS)
             .setSmallIcon(R.drawable.ic_stat_isis)
-            .setContentTitle(title)
-            .setContentText(summary)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(summary))
+            .setContentTitle(content.title)
+            .setContentText(content.body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(content.body))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setAutoCancel(true)
             .setContentIntent(openIntent)
-            .addAction(0, actionLabel, completeSlotIntent)
+            .addAction(0, content.actionLabel, completeSlotIntent)
             .build()
 
-        NotificationManagerCompat.from(context).notify(slot.ordinal + 500, notification)
+        return try {
+            NotificationManagerCompat.from(context)
+                .notify(NOTIFICATION_REMINDER_BASE + slot.ordinal, notification)
+            true
+        } catch (_: SecurityException) {
+            false
+        }
     }
 
-    fun showTestNotification(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            return
-        }
+    fun showTestNotification(context: Context): Boolean {
+        if (!canPostNotifications(context)) return false
         val repo = RegimenRepository(context)
-        val lang = repo.getLanguage()
-        val title = if (lang == AppLanguage.AR) "إيزيس • التنبيهات تعمل بنجاح" else "Isis • Push Alerts Active"
-        val body = if (lang == AppLanguage.AR) {
+        val language = repo.getLanguage()
+        val title = if (language == com.isis.regimen.model.AppLanguage.AR) {
+            "إيزيس • التنبيهات تعمل بنجاح"
+        } else {
+            "Isis • Notifications Active"
+        }
+        val body = if (language == com.isis.regimen.model.AppLanguage.AR) {
             "ستصلك تنبيهات الجرعات ومؤقتات الامتصاص في مواعيدها المحددة."
         } else {
             "Scheduled dose reminders and absorption countdown alerts are active."
@@ -187,10 +235,25 @@ object NotificationHelper {
             .setSmallIcon(R.drawable.ic_stat_isis)
             .setContentTitle(title)
             .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setAutoCancel(true)
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    context,
+                    REQUEST_OPEN_BASE + 90,
+                    Intent(context, MainActivity::class.java),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            )
             .build()
 
-        NotificationManagerCompat.from(context).notify(999, notification)
+        return try {
+            NotificationManagerCompat.from(context).notify(NOTIFICATION_TEST, notification)
+            true
+        } catch (_: SecurityException) {
+            false
+        }
     }
 }
