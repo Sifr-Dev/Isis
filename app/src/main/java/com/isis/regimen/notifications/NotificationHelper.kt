@@ -8,9 +8,9 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.core.net.toUri
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -92,8 +92,28 @@ object NotificationHelper {
     fun exactAlarmSettingsIntent(context: Context): Intent? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
         return Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
-            data = Uri.parse("package:${context.packageName}")
+            data = "package:${context.packageName}".toUri()
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    }
+
+    /** App notification settings, used when the user has muted the app entirely. */
+    fun notificationSettingsIntent(context: Context): Intent =
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+
+    /**
+     * Channel vibration is fixed at creation time, so the user preference has to
+     * be pushed back into the channel when it changes.
+     */
+    fun applyVibrationPreference(context: Context, enabled: Boolean) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        listOf(CHANNEL_REMINDERS, CHANNEL_TIMER_ALERTS).forEach { id ->
+            val channel = manager.getNotificationChannel(id) ?: return@forEach
+            channel.enableVibration(enabled)
+            manager.createNotificationChannel(channel)
         }
     }
 
@@ -108,8 +128,9 @@ object NotificationHelper {
     }
 
     /**
-     * Schedules the next occurrence of a daily reminder. Falls back to an
-     * inexact, doze-friendly alarm when exact-alarm access is unavailable.
+     * Schedules the next occurrence of a daily reminder and returns its trigger
+     * time. Falls back to an inexact, doze-friendly alarm when exact-alarm
+     * access is unavailable.
      */
     fun scheduleSlotAlarm(context: Context, config: ReminderConfig): Long {
         val normalized = config.normalized()
@@ -148,6 +169,18 @@ object NotificationHelper {
             alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
         }
         return triggerAt
+    }
+
+    /** Next trigger time for a slot, or null when the reminder is disabled. */
+    fun nextReminderAt(config: ReminderConfig, nowEpochMillis: Long = System.currentTimeMillis()): Long? {
+        if (!config.enabled) return null
+        val normalized = config.normalized()
+        return ReminderSchedule.nextTriggerMillis(
+            nowEpochMillis = nowEpochMillis,
+            zone = ZoneId.systemDefault(),
+            hour = normalized.hour,
+            minute = normalized.minute
+        )
     }
 
     fun cancelSlotAlarm(context: Context, slot: DaySlot) {

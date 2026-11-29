@@ -9,6 +9,7 @@ class IsisApplication : Application() {
         super.onCreate()
         NotificationHelper.createNotificationChannels(this)
         val repo = RegimenRepository(this)
+        NotificationHelper.applyVibrationPreference(this, repo.isVibrationEnabled())
         NotificationHelper.scheduleAllEnabledReminders(this, repo)
     }
 }

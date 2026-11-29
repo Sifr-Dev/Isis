@@ -11,14 +11,18 @@ class ReminderReceiver : BroadcastReceiver() {
         val slot = DaySlot.fromIdOrNull(intent.getStringExtra(NotificationHelper.EXTRA_SLOT_ID))
             ?: return
 
+        val repo = RegimenRepository(context)
+        val config = repo.getReminderConfig(slot)
+
+        // A disabled slot can still have a stale alarm in flight (for example
+        // when the toggle was switched off while the device was off). Respect
+        // the current preference and do not notify.
+        if (!config.enabled) return
+
         NotificationHelper.showSlotReminderNotification(context, slot)
 
         // Re-arm the next day's occurrence. Alarms are one-shot so a reboot,
         // timezone change or force-stop cannot silently leave a stale schedule.
-        val repo = RegimenRepository(context)
-        val config = repo.getReminderConfig(slot)
-        if (config.enabled) {
-            NotificationHelper.scheduleSlotAlarm(context, config)
-        }
+        NotificationHelper.scheduleSlotAlarm(context, config)
     }
 }
