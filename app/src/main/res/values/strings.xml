@@ -24,4 +24,26 @@
     <string name="cd_pause_resume">Pause or resume countdown</string>
     <string name="cd_dismiss_timer">Stop countdown</string>
     <string name="cd_timer_progress">Countdown progress</string>
+    <string name="cd_add_medication">Add a medication</string>
+
+    <!-- First-run medical and privacy notice -->
+    <string name="disclaimer_title">Before you begin</string>
+    <string name="disclaimer_intro">Isis is a personal regimen checklist, drug-label reader, and reminder timer. It is designed to help you follow a plan that you and your clinician have already agreed on.</string>
+    <string name="disclaimer_not_advice">This app is not a medical device and does not diagnose, prescribe, or provide emergency care. Nothing in it is medical advice. Always follow your clinician and the official product label; do not start, stop, or change a dose because of this app.</string>
+    <string name="disclaimer_emergency">For a medical emergency, contact your local emergency services immediately.</string>
+    <string name="disclaimer_privacy_title">Your data stays on this device</string>
+    <string name="disclaimer_privacy">Your regimen, reminder times, completion history, and timer state are stored only in this app\'s private storage. There is no account, analytics, advertising, or telemetry, and the data is excluded from platform backups.</string>
+    <string name="disclaimer_network">Network access is used only when you explicitly search public U.S. FDA and NLM drug-label databases. Those search terms are sent to the public APIs; no other data leaves the device.</string>
+    <string name="disclaimer_accept">I understand and accept</string>
+    <string name="disclaimer_footer">You can reopen this notice at any time from Settings.</string>
+
+    <!-- Empty states -->
+    <string name="empty_today_title">No doses scheduled</string>
+    <string name="empty_today_body">Add a medication to build today\'s checklist and schedule its reminders.</string>
+    <string name="empty_today_action">Add medication</string>
+
+    <!-- Settings privacy card -->
+    <string name="settings_privacy_title">Privacy and medical notice</string>
+    <string name="settings_privacy_body">Regimen and timer data stay on this device. Drug search contacts public FDA/NLM APIs only when you search. This app does not provide medical advice.</string>
+    <string name="settings_privacy_open">Read full notice</string>
 </resources>
