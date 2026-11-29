@@ -5,6 +5,12 @@ regimen on schedule. It combines a daily checklist, bilingual drug-label reader,
 absorption/drying countdown timers, and exact daily reminders in one offline-first
 package.
 
+<p>
+  <a href="README.ar.md"><img alt="Negative" src="assets/negative-mark.svg" width="34" height="34"></a>
+  <br>
+  <sub><strong>Negative</strong> · portfolio mark · <a href="README.ar.md">العربية</a> · <strong>English</strong></sub>
+</p>
+
 > **Not medical advice.** Isis is not a medical device and does not diagnose,
 > prescribe, or provide emergency care. Always follow your clinician and the
 > official product label. Do not start, stop, or change a dose because of this
@@ -64,7 +70,7 @@ Set `sdk.dir` in `local.properties` (not committed) or `ANDROID_HOME`.
 ```bash
 ./gradlew assembleDebug          # debug APK
 ./gradlew testDebugUnitTest      # 50 JVM tests
-./gradlew lintDebug              # Android lint (0 errors, 5 warnings)
+./gradlew lintDebug              # Android lint (0 errors, 2 warnings)
 ./gradlew assembleRelease        # minified release APK (unsigned by default)
 ```
 
