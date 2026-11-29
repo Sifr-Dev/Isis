@@ -1,0 +1,60 @@
+name: Release Isis
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK platform and build tools
+        run: |
+          sdkmanager --install "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build, test, and lint release artifacts
+        run: ./gradlew --no-daemon --stacktrace assembleRelease bundleRelease testDebugUnitTest lintDebug
+
+      - name: Collect artifacts
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p release
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "release/Isis-${VERSION}-unsigned.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "release/Isis-${VERSION}-unsigned.aab"
+          sha256sum release/* > release/SHA256SUMS
+          cat release/SHA256SUMS
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          body: |
+            Isis ${{ github.ref_name }}.
+
+            These artifacts are **unsigned** unless a signing keystore was
+            supplied to the build; install only builds you produced or verified.
+            Isis is not a medical device and does not provide medical advice.
