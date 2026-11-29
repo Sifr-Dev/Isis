@@ -158,6 +158,17 @@ data class MedicationItem(
     fun displaySafetyNote(lang: AppLanguage): String =
         if (lang == AppLanguage.AR && safetyNoteAr.isNotBlank()) safetyNoteAr else safetyNoteEn
 
+    /**
+     * Two entries describe the same regimen item when they share a target zone
+     * and a normalised English name. Used to avoid duplicate checklist rows when
+     * a searched drug is added twice.
+     */
+    fun sameRegimenEntryAs(other: MedicationItem): Boolean =
+        targetZone == other.targetZone && normalizeName(nameEn) == normalizeName(other.nameEn)
+
+    private fun normalizeName(value: String): String =
+        value.trim().lowercase().replace(Regex("\\s+"), " ")
+
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
         put("nameEn", nameEn)
