@@ -306,7 +306,6 @@ public struct IsisTextField: View {
     private let placeholder: String
     @Binding private var text: String
     private var axis: Axis = .horizontal
-    private var identifier: String?
 
     public init(_ placeholder: String, text: Binding<String>) {
         self.placeholder = placeholder
@@ -316,12 +315,6 @@ public struct IsisTextField: View {
     public func multiline() -> IsisTextField {
         var copy = self
         copy.axis = .vertical
-        return copy
-    }
-
-    public func accessibilityIdentifier(_ id: String) -> IsisTextField {
-        var copy = self
-        copy.identifier = id
         return copy
     }
 
@@ -337,7 +330,6 @@ public struct IsisTextField: View {
                 RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous)
                     .strokeBorder(Color(palette.outline), lineWidth: 1)
             )
-            .accessibilityIdentifier(identifier ?? placeholder)
             .lineLimit(axis == .vertical ? 3...6 : 1...1)
     }
 }

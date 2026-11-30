@@ -68,13 +68,12 @@ public struct RootView: View {
         .sheet(item: Binding(
             get: { sheetRoute },
             set: { route in
+                guard let route else { return }
                 switch route {
                 case .journal:
                     model.dismissJournal()
                 case .add:
                     model.dismissAddSheet()
-                case nil:
-                    break
                 }
             }
         )) { route in
