@@ -11,16 +11,23 @@ public struct RootView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.scenePhase) private var scenePhase
 
-    public init(model: AppModel, timer: TimerEngine) {
+    /// `ImageRenderer` snapshots run without a window scene, so tests pin the
+    /// appearance explicitly; the running app passes nil and follows the scene.
+    private let colorSchemeOverride: ColorScheme?
+
+    public init(model: AppModel, timer: TimerEngine, colorSchemeOverride: ColorScheme? = nil) {
         self.model = model
         self.timer = timer
+        self.colorSchemeOverride = colorSchemeOverride
     }
 
     private var copy: AppStrings { model.copy }
+    private var effectiveScheme: ColorScheme { colorSchemeOverride ?? colorScheme }
     private var palette: NegativePalette {
-        NegativePalette.resolve(mode: model.themeMode, systemDark: colorScheme == .dark)
+        NegativePalette.resolve(mode: model.themeMode, systemDark: effectiveScheme == .dark)
     }
     private var preferredScheme: ColorScheme? {
+        if let colorSchemeOverride { return colorSchemeOverride }
         switch model.themeMode {
         case .system: return nil
         case .light: return .light
