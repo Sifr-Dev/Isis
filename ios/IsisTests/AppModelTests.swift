@@ -318,12 +318,13 @@ final class AppModelTests: XCTestCase {
 
     func testClearingSearchResetsTheFieldAndPhase() async {
         makeSUT()
-        model.searchQuery = "finasteride"
-        model.submitSearch()
-        await waitUntil { model.searchPhase != .loading }
-        model.clearSearch()
-        XCTAssertEqual(model.searchQuery, "")
-        XCTAssertEqual(model.searchPhase, .idle)
+        let sut = model!
+        sut.searchQuery = "finasteride"
+        sut.submitSearch()
+        await waitUntil { sut.searchPhase != .loading }
+        sut.clearSearch()
+        XCTAssertEqual(sut.searchQuery, "")
+        XCTAssertEqual(sut.searchPhase, .idle)
     }
 
     // MARK: - Journal and add-sheet routing
