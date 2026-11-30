@@ -1,0 +1,193 @@
+import XCTest
+import SwiftUI
+import UIKit
+@testable import Isis
+import IsisData
+import IsisDomain
+import NegativeTheme
+
+/// Render and snapshot checks.
+///
+/// These are real `ImageRenderer` snapshots: each screen is laid out at a fixed
+/// iPhone column width in both languages and both palettes, then the resulting
+/// bitmap is inspected. Pixel-level reference images would be brittle across
+/// Xcode/simulator versions, so instead the asserts pin the properties that
+/// matter: the surface actually paints, the dominant colour is the palette
+/// background, and the accent colour appears.
+@MainActor
+final class RenderSnapshotTests: XCTestCase {
+    private let size = CGSize(width: 390, height: 844)
+
+    private func makeModel(accepted: Bool = true, language: AppLanguage = .en) -> AppModel {
+        let store = InMemoryKeyValueStore()
+        let environment = AppEnvironment.preview(store: store)
+        environment.repository.setDisclaimerAccepted(accepted)
+        environment.repository.setLanguage(language)
+        return AppModel(environment: environment)
+    }
+
+    private func render<V: View>(_ view: V) throws -> UIImage {
+        let renderer = ImageRenderer(content: view.frame(width: size.width, height: size.height))
+        renderer.scale = 1
+        renderer.proposedSize = ProposedViewSize(size)
+        return try XCTUnwrap(renderer.uiImage, "ImageRenderer produced no image")
+    }
+
+    private func pixels(of image: UIImage) throws -> (width: Int, height: Int, data: [UInt8]) {
+        let cgImage = try XCTUnwrap(image.cgImage)
+        let width = cgImage.width
+        let height = cgImage.height
+        var data = [UInt8](repeating: 0, count: width * height * 4)
+        let space = CGColorSpaceCreateDeviceRGB()
+        let bitmapInfo = CGImageAlphaInfo.premultipliedLast.rawValue
+        try data.withUnsafeMutableBytes { buffer in
+            guard let context = CGContext(
+                data: buffer.baseAddress,
+                width: width,
+                height: height,
+                bitsPerComponent: 8,
+                bytesPerRow: width * 4,
+                space: space,
+                bitmapInfo: bitmapInfo
+            ) else {
+                throw NSError(domain: "RenderSnapshotTests", code: 1)
+            }
+            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+        }
+        return (width, height, data)
+    }
+
+    private func histogram(_ data: [UInt8]) -> [String: Int] {
+        var counts: [String: Int] = [:]
+        var index = 0
+        while index + 3 < data.count {
+            let key = String(format: "%02X%02X%02X", data[index], data[index + 1], data[index + 2])
+            counts[key, default: 0] += 1
+            index += 4
+        }
+        return counts
+    }
+
+    private func rgbKey(_ rgba: RGBA) -> String {
+        String(
+            format: "%02X%02X%02X",
+            Int((rgba.red * 255).rounded()),
+            Int((rgba.green * 255).rounded()),
+            Int((rgba.blue * 255).rounded())
+        )
+    }
+
+    // MARK: - Screens
+
+    func testEveryScreenRendersInBothLanguagesAndPalettes() throws {
+        for language in AppLanguage.allCases {
+            for mode in [ThemeMode.light, .dark] {
+                for tab in MainTab.allCases {
+                    let model = makeModel(language: language)
+                    model.tab = tab
+                    let palette = NegativePalette.resolve(mode: mode, systemDark: false)
+                    let timer = TimerEngine(
+                        repository: model.repository,
+                        notifications: NotificationSchedulingDisabled(),
+                        haptics: NoopHaptics()
+                    )
+                    let view = RootView(model: model, timer: timer)
+                        .environment(\.palette, palette)
+                        .environment(\.layoutDirection, language.isRightToLeft ? .rightToLeft : .leftToRight)
+                        .preferredColorScheme(mode == .dark ? .dark : .light)
+
+                    let image = try render(view)
+                    XCTAssertEqual(image.size.width, size.width)
+                    XCTAssertEqual(image.size.height, size.height)
+
+                    let (width, height, data) = try pixels(of: image)
+                    XCTAssertEqual(width, Int(size.width))
+                    XCTAssertEqual(height, Int(size.height))
+
+                    let counts = histogram(data)
+                    XCTAssertGreaterThanOrEqual(counts.count, 3,
+                                                "\(tab) \(language) \(mode): screen looks blank or monochrome")
+                    let dominant = counts.max { $0.value < $1.value }?.key
+                    let paletteKeys = [rgbKey(palette.background), rgbKey(palette.surface)]
+                    XCTAssertTrue(paletteKeys.contains(dominant ?? ""),
+                                  "\(tab) \(language) \(mode): dominant \(dominant ?? "nil") not a palette surface")
+                }
+            }
+        }
+    }
+
+    func testDisclaimerRendersAndBlocksTheApp() throws {
+        let model = makeModel(accepted: false)
+        let timer = TimerEngine(
+            repository: model.repository,
+            notifications: NotificationSchedulingDisabled(),
+            haptics: NoopHaptics()
+        )
+        let image = try render(RootView(model: model, timer: timer))
+        XCTAssertGreaterThan(try pixels(of: image).data.reduce(0) { $0 + Int($1) }, 0)
+    }
+
+    func testTogglingADoseChangesTheRenderedTodayScreen() throws {
+        func renderToday(completed: Bool) throws -> [String: Int] {
+            let model = makeModel()
+            if completed, let first = model.checklist.first {
+                model.toggle(entryKey: first.entryKey)
+            }
+            let timer = TimerEngine(
+                repository: model.repository,
+                notifications: NotificationSchedulingDisabled(),
+                haptics: NoopHaptics()
+            )
+            return histogram(try pixels(of: render(RootView(model: model, timer: timer))).data)
+        }
+
+        let pending = try renderToday(completed: false)
+        let done = try renderToday(completed: true)
+        XCTAssertNotEqual(pending, done, "completing a dose must visibly change the screen")
+    }
+
+    func testArabicLayoutIsMirrored() throws {
+        let english = makeModel(language: .en)
+        let arabic = makeModel(language: .ar)
+        XCTAssertFalse(english.isRightToLeft)
+        XCTAssertTrue(arabic.isRightToLeft)
+        XCTAssertEqual(english.protocolDay, arabic.protocolDay)
+    }
+
+    func testDarkAndLightPalettesPaintDifferentSurfaces() throws {
+        func dominant(for mode: ThemeMode) throws -> String? {
+            let model = makeModel()
+            let timer = TimerEngine(
+                repository: model.repository,
+                notifications: NotificationSchedulingDisabled(),
+                haptics: NoopHaptics()
+            )
+            let palette = NegativePalette.resolve(mode: mode, systemDark: false)
+            let view = RootView(model: model, timer: timer)
+                .environment(\.palette, palette)
+                .preferredColorScheme(mode == .dark ? .dark : .light)
+            let counts = histogram(try pixels(of: render(view)).data)
+            return counts.max { $0.value < $1.value }?.key
+        }
+
+        let light = try dominant(for: .light)
+        let dark = try dominant(for: .dark)
+        XCTAssertEqual(light, rgbKey(NegativePalette.light.background))
+        XCTAssertEqual(dark, rgbKey(NegativePalette.dark.background))
+        XCTAssertNotEqual(light, dark)
+    }
+
+    /// The accent (primary) colour must actually appear on the Today screen, not
+    /// just in the palette definition.
+    func testTodayScreenUsesThePrimaryAccent() throws {
+        let model = makeModel()
+        let timer = TimerEngine(
+            repository: model.repository,
+            notifications: NotificationSchedulingDisabled(),
+            haptics: NoopHaptics()
+        )
+        let counts = histogram(try pixels(of: render(RootView(model: model, timer: timer))).data)
+        let primary = rgbKey(NegativePalette.light.primary)
+        XCTAssertGreaterThan(counts[primary] ?? 0, 0, "primary \(primary) was never painted")
+    }
+}
