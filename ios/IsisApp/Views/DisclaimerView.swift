@@ -23,13 +23,13 @@ public struct DisclaimerView: View {
             VStack(alignment: .leading, spacing: NegativeSpacing.screen) {
                 HStack {
                     Text(copy.appName)
-                        .font(.negative(NegativeTypography.titleLarge))
+                        .negativeFont(NegativeTypography.titleLarge)
                         .foregroundStyle(Color(palette.textPrimary))
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
                     Button(action: onToggleLanguage) {
                         Text(copy.languageSwapLabel)
-                            .font(.negative(NegativeTypography.labelMedium))
+                            .negativeFont(NegativeTypography.labelMedium)
                             .foregroundStyle(Color(palette.textPrimary))
                             .padding(.horizontal, NegativeSpacing.l)
                             .padding(.vertical, NegativeSpacing.s)
@@ -46,16 +46,16 @@ public struct DisclaimerView: View {
                 }
 
                 Text(copy.disclaimerTitle)
-                    .font(.negative(NegativeTypography.titleLarge))
+                    .negativeFont(NegativeTypography.titleLarge)
                     .foregroundStyle(Color(palette.textPrimary))
                     .accessibilityIdentifier("disclaimer.title")
 
                 Text(copy.disclaimerIntro)
-                    .font(.negative(NegativeTypography.bodyMedium))
+                    .negativeFont(NegativeTypography.bodyMedium)
                     .foregroundStyle(Color(palette.textSecondary))
 
                 Text(copy.disclaimerNotAdvice)
-                    .font(.negative(NegativeTypography.bodySmall))
+                    .negativeFont(NegativeTypography.bodySmall)
                     .foregroundStyle(Color(palette.danger))
                     .padding(NegativeSpacing.xxl)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -67,19 +67,19 @@ public struct DisclaimerView: View {
                     )
 
                 Text(copy.disclaimerEmergency)
-                    .font(.negative(NegativeTypography.bodySmall))
+                    .negativeFont(NegativeTypography.bodySmall)
                     .fontWeight(.semibold)
                     .foregroundStyle(Color(palette.textPrimary))
 
                 VStack(alignment: .leading, spacing: NegativeSpacing.s) {
                     Text(copy.disclaimerPrivacyTitle)
-                        .font(.negative(NegativeTypography.titleMedium))
+                        .negativeFont(NegativeTypography.titleMedium)
                         .foregroundStyle(Color(palette.textPrimary))
                     Text(copy.disclaimerPrivacy)
-                        .font(.negative(NegativeTypography.bodySmall))
+                        .negativeFont(NegativeTypography.bodySmall)
                         .foregroundStyle(Color(palette.textSecondary))
                     Text(copy.disclaimerNetwork)
-                        .font(.negative(NegativeTypography.bodySmall))
+                        .negativeFont(NegativeTypography.bodySmall)
                         .foregroundStyle(Color(palette.textSecondary))
                 }
                 .padding(NegativeSpacing.xxl)
@@ -97,7 +97,7 @@ public struct DisclaimerView: View {
                 .accessibilityIdentifier("disclaimer.accept")
 
                 Text(copy.disclaimerFooter)
-                    .font(.negative(NegativeTypography.labelSmall))
+                    .negativeFont(NegativeTypography.labelSmall)
                     .foregroundStyle(Color(palette.textSecondary))
             }
             .padding(.horizontal, NegativeSpacing.section)

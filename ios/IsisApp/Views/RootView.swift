@@ -178,12 +178,12 @@ struct TopBar: View {
                 .accessibilityHidden(true)
 
             Text(copy.appName)
-                .font(.negative(NegativeTypography.titleLarge))
+                .negativeFont(NegativeTypography.titleLarge)
                 .foregroundStyle(Color(palette.textPrimary))
                 .accessibilityIdentifier("brand.name")
 
             Text(copy.protocolDay(max(model.protocolDay, 1)))
-                .font(.negative(NegativeTypography.labelMedium))
+                .negativeFont(NegativeTypography.labelMedium)
                 .monospacedDigit()
                 .foregroundStyle(Color(palette.textSecondary))
                 .padding(.horizontal, NegativeSpacing.m)
@@ -203,7 +203,7 @@ struct TopBar: View {
                     Image(systemName: "character.book.closed")
                         .font(.system(size: 13, weight: .medium))
                     Text(copy.languageSwapLabel)
-                        .font(.negative(NegativeTypography.labelMedium))
+                        .negativeFont(NegativeTypography.labelMedium)
                         .fontWeight(.semibold)
                 }
                 .foregroundStyle(Color(palette.textPrimary))
@@ -272,7 +272,7 @@ struct BottomNav: View {
                         Image(systemName: item.icon)
                             .font(.system(size: 18, weight: selected ? .semibold : .regular))
                         Text(item.title)
-                            .font(.negative(NegativeTypography.labelSmall))
+                            .negativeFont(NegativeTypography.labelSmall)
                     }
                     .foregroundStyle(Color(selected ? palette.primary : palette.textSecondary))
                     .frame(maxWidth: .infinity)
@@ -318,19 +318,19 @@ struct ActiveTimerBanner: View {
             HStack(spacing: NegativeSpacing.m) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(timer.displayLabel(copy.language))
-                        .font(.negative(NegativeTypography.labelMedium))
+                        .negativeFont(NegativeTypography.labelMedium)
                         .fontWeight(.semibold)
                         .lineLimit(1)
                         .foregroundStyle(Color(palette.textPrimary))
                     Text(statusText)
-                        .font(.negative(NegativeTypography.labelSmall))
+                        .negativeFont(NegativeTypography.labelSmall)
                         .foregroundStyle(Color(timer.isCompleted ? palette.primary : palette.textSecondary))
                 }
 
                 Spacer(minLength: 0)
 
                 Text(TimerMath.formatSeconds(timer.remainingSeconds))
-                    .font(.negative(NegativeTypography.countdownInline, monospaced: true))
+                    .negativeFont(NegativeTypography.countdownInline, monospaced: true)
                     .monospacedDigit()
                     .foregroundStyle(Color(timer.isCompleted ? palette.primary : palette.textPrimary))
                     .accessibilityIdentifier("banner.countdown")
@@ -340,7 +340,7 @@ struct ActiveTimerBanner: View {
                         onPauseResume()
                     }
                     Button("+1m") { onAddMinute() }
-                        .font(.negative(NegativeTypography.labelMedium))
+                        .negativeFont(NegativeTypography.labelMedium)
                         .foregroundStyle(Color(palette.textPrimary))
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("banner.addMinute")

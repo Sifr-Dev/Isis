@@ -218,6 +218,24 @@ final class RenderSnapshotTests: XCTestCase {
         XCTAssertNotEqual(light, dark)
     }
 
+    /// Larger Text users get the same screens, just bigger: every tab must
+    /// still lay out at the largest accessibility category without collapsing.
+    func testEveryTabRendersAtAnAccessibilityTextSize() throws {
+        for tab in MainTab.allCases {
+            let model = makeModel(language: .ar)
+            model.tab = tab
+            let timer = TimerEngine(
+                repository: model.repository,
+                notifications: NotificationSchedulingDisabled(),
+                haptics: NoopHaptics()
+            )
+            let view = RootView(model: model, timer: timer)
+                .environment(\.dynamicTypeSize, .accessibility3)
+            let counts = histogram(try pixels(of: render(view)).data)
+            XCTAssertGreaterThanOrEqual(counts.count, 3, "\(tab) collapsed at accessibility3")
+        }
+    }
+
     /// The accent (primary) colour must actually appear on the Today screen, not
     /// just in the palette definition.
     func testTodayScreenUsesThePrimaryAccent() throws {

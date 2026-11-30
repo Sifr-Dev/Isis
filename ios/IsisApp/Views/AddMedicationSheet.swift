@@ -58,7 +58,7 @@ public struct AddMedicationSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: NegativeSpacing.xl) {
                     Text(copy.addSheetTitle)
-                        .font(.negative(NegativeTypography.titleLarge))
+                        .negativeFont(NegativeTypography.titleLarge)
                         .foregroundStyle(Color(palette.textPrimary))
                         .accessibilityAddTraits(.isHeader)
 
