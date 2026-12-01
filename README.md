@@ -27,9 +27,9 @@ macOS.
 - **Absorption and drying timers** backed by a foreground service, a wall-clock
   deadline (survives process death), a lock-screen notification, pause/resume,
   and a completion alarm.
-- **Daily reminders** per slot using exact alarms when the user grants access
-  and a doze-friendly inexact fallback otherwise. Alarms are re-armed after
-  reboot, timezone changes, and app updates.
+- **Daily reminders** per slot using exact alarms when the app holds the
+  permission and a doze-friendly inexact fallback otherwise. Alarms are re-armed
+  after reboot, timezone changes, and app updates.
 - **Material 3 design** with light, dark, and system themes, edge-to-edge
   layout, tabular countdown numerals, and 48 dp interactive targets.
 - **First-run medical and privacy notice**, empty/loading/error states, input
