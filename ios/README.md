@@ -120,7 +120,7 @@ UIKit are Apple-only. Everything that can be verified off-device is in
 
 ### Device-only limits
 
-These cannot be verified by CI and are the honest gaps versus Android:
+These cannot be verified by CI and are the device-only gaps versus Android:
 
 - **No live lock-screen countdown.** iOS forbids indefinite foreground services
   for a timer, so the ongoing tick is in-app only. The countdown is correct
