@@ -277,7 +277,7 @@ public enum DrugSearchParsing {
             }
 
             let arabicOverview = mapping?.arabicSummary
-                ?? "نشرة دوائية رسمية مسجلة في هيئة الغذاء والدواء الأمريكية (U.S. FDA) للمادة الفعالة (\(generic)) — طريقة الاستخدام: \(route)."
+                ?? "نشرة دوائية رسمية مسجلة في هيئة الغذاء والدواء الأمريكية (U.S. FDA) للمادة الفعالة (\(generic)): طريقة الاستخدام: \(route)."
 
             let monograph = DrugMonograph(
                 sourceAuthority: "U.S. FDA Structured Product Labeling (OpenFDA)",
@@ -335,7 +335,7 @@ public enum DrugSearchParsing {
                 guard !name.isEmpty else { continue }
 
                 let arabicSummary = mapping?.arabicSummary
-                    ?? "مرجع دوائي معتمد من المكتبة الوطنية الأمريكية للطب (NIH / NLM RxNorm) — الرمز المرجعي RxCUI: \(rxcui)."
+                    ?? "مرجع دوائي معتمد من المكتبة الوطنية الأمريكية للطب (NIH / NLM RxNorm): الرمز المرجعي RxCUI: \(rxcui)."
 
                 let monograph = DrugMonograph(
                     sourceAuthority: "U.S. National Library of Medicine (NIH / RxNorm)",

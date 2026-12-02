@@ -681,7 +681,7 @@ private fun ActiveTimerBanner(
                     )
                     Text(
                         text = if (timer.isCompleted) {
-                            if (language == AppLanguage.AR) "اكتمل — آمن للخطوة التالية" else "Complete — Safe for next step"
+                            if (language == AppLanguage.AR) "انتهى الانتظار: يمكنك المتابعة" else "Complete: Safe for next step"
                         } else if (timer.isRunning) {
                             if (language == AppLanguage.AR) "قيد العد التنازلي..." else "Absorption wait active"
                         } else {
@@ -1038,9 +1038,9 @@ private fun ChecklistDoseCard(
                     if (entry.isCourseExpired) {
                         Text(
                             text = if (language == AppLanguage.AR) {
-                                "انتهت مدة الكورس المحددة (${med.maxDays} يوم) — أوقف الاستخدام."
+                                "انتهت مدة الكورس المحددة (${med.maxDays} يوم). أوقف الاستخدام."
                             } else {
-                                "Course limit reached (${med.maxDays} days) — Discontinue application."
+                                "Course limit reached (${med.maxDays} days). Discontinue application."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.SemiBold,

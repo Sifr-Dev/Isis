@@ -33,11 +33,11 @@ public enum DefaultRegimenCatalog {
                     indicationsAndUsage: "Topical treatment of androgenetic alopecia (pattern hair loss) on the scalp. Stimulates resting (telogen) hair follicles to enter the active growth (anagen) phase.",
                     dosageAndAdministration: "Apply once daily in the morning directly to a dry scalp in thinning areas. Allow 30–60 minutes to dry completely before layering other scalp topicals (such as Gapzy lotion) so absorption is not diluted.",
                     contraindications: "Hypersensitivity to minoxidil, propylene glycol, or ethanol vehicle components. Do not apply to inflamed, infected, irritated, or sunburned scalp skin.",
-                    warningsAndCautions: "Temporary shedding phase is common during weeks 3–6 as weak miniaturized hairs are shed to make room for thicker shafts—do not discontinue. Wash hands thoroughly after application to prevent unwanted facial hair growth.",
+                    warningsAndCautions: "Temporary shedding phase is common during weeks 3–6 as weak miniaturized hairs are shed to make room for thicker shafts. Do not discontinue. Wash hands thoroughly after application to prevent unwanted facial hair growth.",
                     adverseReactions: "Local scalp dryness, transient tightness, propylene glycol residue flaking, or mild itching. Rare systemic effects if over-applied: lightheadedness, tachycardia, or peripheral edema.",
                     drugInteractions: "Avoid simultaneous wet layering with other topical agents; wait 30–60 minutes after application. Concomitant topical corticosteroids or retinoids may enhance systemic absorption.",
                     clinicalPharmacology: "Minoxidil is converted in the scalp by sulfotransferase enzymes into minoxidil sulfate, which opens ATP-sensitive potassium channels in vascular smooth muscle and dermal papilla cells, prolonging anagen duration.",
-                    storageAndHandling: "Store at controlled room temperature (20°C–25°C). Flammable alcohol base—keep away from open flame and direct heat."
+                    storageAndHandling: "Store at controlled room temperature (20°C–25°C). Flammable alcohol base. Keep away from open flame and direct heat."
                 )
             ),
             MedicationItem(
@@ -85,7 +85,7 @@ public enum DefaultRegimenCatalog {
                 slots: [.morning, .evening],
                 instructionsEn: "Wash hands after hair products first. Apply a very thin layer strictly to facial rash spots for 7 days ONLY.",
                 instructionsAr: "اغسل يديك جيداً من مستحضرات الشعر أولاً. ضع طبقة رقيقة جداً على مناطق الطفح بالوجه لمدة ٧ أيام فقط.",
-                safetyNoteEn: "HARD STOP AFTER DAY 7: Potent facial corticosteroid—prolonged use causes skin thinning and rebound dermatitis.",
+                safetyNoteEn: "HARD STOP AFTER DAY 7: Potent facial corticosteroid. Prolonged use causes skin thinning and rebound dermatitis.",
                 safetyNoteAr: "إيقاف إجباري بعد اليوم السابع: كورتيزون موضعي قوي للوجه، والاستمرار عليه يسبب ترقق الجلد.",
                 maxDays: 7,
                 monograph: DrugMonograph(
