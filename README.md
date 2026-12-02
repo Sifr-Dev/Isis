@@ -1,9 +1,9 @@
 # Isis
 
-An offline-first app for Android and iOS that keeps a personal medication and
-topical regimen on schedule: a daily checklist, a bilingual drug-label reader,
-absorption and drying timers, and exact daily reminders. English and Arabic with
-full right-to-left layout.
+Isis keeps a personal medication and topical regimen on schedule. It is a daily
+checklist, a bilingual drug-label reader, absorption and drying timers, and daily
+reminders, built for Android 8.0 or newer and iOS 17 or newer in English and
+Arabic with full right-to-left layout.
 
 **English** | [العربية](README.ar.md)
 
@@ -12,139 +12,182 @@ full right-to-left layout.
 > official product label. Do not start, stop, or change a dose because of this
 > app. For a medical emergency, contact local emergency services.
 
-Requires Android 8.0 (API 26) or newer, and iOS 17 or newer. The Android app
-builds with the JDK and Android SDK below; the Swift app builds with Xcode on
-macOS.
+## What it does
 
-## Features
+- **Daily checklist.** Doses are grouped into morning, midday, evening, and
+  before bed. Completion is tracked per day, and a course length can expire a
+  medication automatically.
+- **Bilingual interface.** Every screen switches between English and Arabic at
+  runtime and mirrors its layout for Arabic. Drug names, doses, instructions,
+  safety notes, and monograph summaries follow the selected language when the
+  data exists.
+- **Drug-label search.** A search reads public U.S. FDA structured product
+  labeling and NIH/NLM RxNorm, shows the full label sections, and can add a
+  result to the regimen. The bundled catalog and an Arabic brand-name map answer
+  common queries without a network round trip.
+- **Absorption and drying timers.** Preset and custom countdowns run from a
+  wall-clock deadline, so a delayed tick, Doze, or process restart does not
+  change the end time. Android keeps a foreground notification and a completion
+  alarm; iOS schedules a local notification for the deadline.
+- **Daily reminders.** Each slot has its own time and switch. Android uses exact
+  alarms when the permission is granted and a doze-friendly inexact alarm
+  otherwise. iOS uses a repeating calendar notification.
+- **Material 3 on Android and SwiftUI on iOS.** Light, dark, and system themes,
+  edge-to-edge layout, tabular countdown numerals, and 48 dp touch targets.
+- **First-run notice.** A medical and privacy notice gates the app until it is
+  accepted, and it can be reopened from Settings.
 
-- **Daily regimen checklist** grouped by morning, midday, evening, and bedtime,
-  with per-day completion state and course-length limits.
-- **Bilingual UI (English / العربية)** with runtime switching and full RTL
-  mirroring. Drug names, doses, instructions, safety notes, and monograph
-  summaries are shown in the selected language when available.
-- **Drug-label search** against public U.S. FDA OpenFDA structured product
-  labeling and NIH/NLM RxNorm, with a local catalog fallback and a full
-  monograph reader. Arabic brand queries map to their English generic names.
-- **Absorption and drying timers** backed by a foreground service, a wall-clock
-  deadline (survives process death), a lock-screen notification, pause/resume,
-  and a completion alarm.
-- **Daily reminders** per slot using exact alarms when the app holds the
-  permission and a doze-friendly inexact fallback otherwise. Alarms are re-armed
-  after reboot, timezone changes, and app updates.
-- **Material 3 design** with light, dark, and system themes, edge-to-edge
-  layout, tabular countdown numerals, and 48 dp interactive targets.
-- **First-run medical and privacy notice**, empty/loading/error states, input
-  validation for custom medications and reminder times.
+## What it stores, and where
 
-## Privacy
+The regimen, completion history, reminder times, language, theme, and timer
+state are stored in the app's private storage on the device. Android uses
+`SharedPreferences` and excludes the data from cloud backup and device transfer
+through `data_extraction_rules.xml` and `full_backup_rules.xml`. iOS writes one
+atomic JSON file in Application Support and marks it as excluded from backup.
 
-Regimen data, reminder settings, completion history, and timer state are stored
-only in the app's private `SharedPreferences` and are excluded from Android cloud
-backup and device transfer. There is no account, analytics, advertising, or
-telemetry.
+There is no account, sign-in, analytics, advertising, telemetry, or cloud sync.
+Nothing is uploaded.
 
-The app requests `INTERNET` solely for explicit drug-label searches, which send
-the search term to `api.fda.gov` and `rxnav.nlm.nih.gov`. No regimen or personal
-data is included in those requests. See `app/src/main/res/xml/data_extraction_rules.xml`.
+The only network traffic is a drug-label search that you start yourself. The
+search term is sent to `api.fda.gov` and, if the FDA has no result,
+`rxnav.nlm.nih.gov`. No regimen data, identifier, or device information is
+included in those requests. Search responses are not cached, and the app has no
+background network activity.
 
-## Requirements
+## Build and run
 
-Built with:
+### Android
+
+The project builds with JDK 17 and the Android SDK. The build was verified on
+Linux with OpenJDK 17.0.21.1 and the toolchain in the table below.
 
 | Component | Version |
 | --- | --- |
-| JDK | OpenJDK 27.0.1.1 (build target Java 17) |
 | Gradle | 9.6.0 (wrapper) |
 | Android Gradle Plugin | 9.5.2 |
 | Kotlin | 2.2.10 |
 | Compose BOM | 2026.11.01 |
-| Android SDK Platform | 37.2 |
-| Build-Tools | 37.0.0 |
-| minSdk / targetSdk | 26 / 37 |
+| compileSdk / targetSdk | 37.2 / 37 |
+| minSdk | 26 |
+| Build tools | 37.0.0 |
 
-Set `sdk.dir` in `local.properties` (not committed) or `ANDROID_HOME`.
+Point Gradle at an installed SDK with `ANDROID_HOME` or a `local.properties`
+file (not committed):
 
-## Build and test
+```properties
+sdk.dir=/path/to/android-sdk
+```
+
+Then run:
 
 ```bash
-./gradlew assembleDebug          # debug APK
 ./gradlew testDebugUnitTest      # 50 JVM tests
-./gradlew lintDebug              # Android lint (0 errors, 2 warnings)
-./gradlew assembleRelease        # minified release APK (unsigned by default)
+./gradlew assembleDebug          # debug APK
+./gradlew lintDebug              # Android lint
 ```
 
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
-`build_apk.sh` / `build_apk.bat` wrap the debug build for convenience.
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Install
+it with `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
 
-Release signing is optional and never committed. Create `keystore.properties` in
-the repository root with `storeFile`, `storePassword`, `keyAlias`, and
-`keyPassword` to sign a release locally; CI release artifacts are unsigned
-unless signing secrets are configured.
+`./gradlew assembleRelease` produces a minified, unsigned release APK. Release
+signing is optional: create `keystore.properties` in the repository root with
+`storeFile`, `storePassword`, `keyAlias`, and `keyPassword`. The file is ignored
+by Git.
 
-## Architecture
+### iOS
 
-```
-app/src/main/java/com/isis/regimen/
-├── data/          KeyValueStore seam + RegimenRepository (single source of truth)
-├── model/         JSON-serialisable domain models + default catalog
-├── network/       OpenFDA / RxNorm label search (no persistence)
-├── notifications/ Channel setup, reminder scheduling, receivers
-├── timer/         Foreground countdown service and pure timer math
-└── ui/            Compose screens, Material 3 theme, bilingual copy
-```
-
-Pure scheduling (`ReminderSchedule`, `TimerMath`) and persistence
-(`RegimenRepository` over `KeyValueStore`) are separated from Android framework
-code so they are covered by JVM tests.
-
-## Testing
-
-`app/src/test` covers repository persistence and per-day completion, course
-expiry, completion-history pruning, reminder normalisation, DST and timezone
-scheduling, countdown arithmetic, notification copy, and model JSON round trips.
-
-## CI
-
-`.github/workflows/build-apk.yml` runs `assembleDebug`, unit tests, and lint on
-every push to `main`, uploads the APK and test/lint reports. Tagged `v*` builds
-run the release workflow.
-
-## iOS app (SwiftUI)
-
-A native SwiftUI port with the same behaviour contract lives in [`ios/`](ios/):
-four tabs (Today, Timers, Drugs, Settings), the first-run medical notice, the
-bilingual copy with RTL mirroring, the FDA/NLM drug journal, and wall-clock
-countdowns with local notifications. It is split into an Xcode app target plus a
-portable Swift package (`IsisDomain`, `IsisData`, `NegativeTheme`) that also
-builds and tests on Linux.
+The SwiftUI app builds with Xcode 16 or newer and an iOS 17 SDK. The portable
+core package has no Apple-only dependency and also builds with Swift 6 on Linux:
 
 ```bash
-cd ios/IsisCore && swift test        # portable core (91 tests)
-cd ios && xcodebuild -project Isis.xcodeproj -scheme Isis \
-  -destination 'platform=iOS Simulator,name=iPhone 16' \
-  CODE_SIGNING_ALLOWED=NO test       # app + UI tests (macOS)
+cd ios/IsisCore
+swift test
 ```
 
-`.github/workflows/ios.yml` builds and tests unsigned on a macOS simulator and
-runs the core package on Linux. See [`ios/README.md`](ios/README.md) for the
-feature-parity matrix and the platform differences (iOS has no indefinite
-foreground countdown; completion alerts are scheduled instead).
+The Xcode app target, its unit tests, and its UI tests require macOS. See
+[docs/verification.md](docs/verification.md) for the exact commands and the
+current evidence level.
 
-## Limitations
+## Platform status
 
-- Drug search requires network access and depends on the availability and
-  wording of public FDA/NLM endpoints; the bundled catalog is a local fallback,
-  not an exhaustive drug database.
-- Exact reminder timing depends on the Android exact-alarm permission. Without
-  it, reminders may be delayed by Doze.
-- The bundled regimen catalog is a sample of a clinician-agreed plan; it is not
-  a prescribing recommendation. Users add their own medications.
-- No cloud sync or multi-device support by design.
-- Release artifacts are unsigned unless the optional keystore is configured.
+| Area | Android | iOS |
+| --- | --- | --- |
+| Daily checklist and course expiry | Implemented | Implemented |
+| English and Arabic with RTL layout | Implemented | Implemented |
+| Drug-label search | Implemented | Implemented |
+| Absorption and drying timers | Foreground service and exact alarm | Persisted deadline and local notification |
+| Daily reminders | `AlarmManager`, re-armed on boot and timezone change | Repeating `UNCalendarNotificationTrigger` |
+| Build verified on this machine | Yes: debug and release APK plus 50 JVM tests | Core package only; the app target is not built |
+| Device verification | Not performed | Not performed |
+
+The Android app is complete for its current scope and builds from the current
+checkout. Its behaviour on a physical device has not been verified: notification
+delivery, exact-alarm permission handling, foreground service survival, and RTL
+rendering at runtime remain device checks.
+
+The iOS app implements the same feature set in SwiftUI, but this machine has no
+macOS and no Xcode, so the app target and its 38 unit tests and 8 UI tests have
+not been built here. The portable `IsisCore` package is tested on Linux. iOS
+also cannot hold an indefinite foreground countdown: the lock screen does not
+tick seconds, and the completion alert is scheduled for the deadline.
+
+## The label reader
+
+The reader answers drug-label questions from public regulatory data. It searches
+the bundled catalog, maps common Arabic brand names to English generic names,
+queries OpenFDA, and falls back to RxNorm. It parses the structured sections of
+the label: indications, dosage, contraindications, warnings, adverse reactions,
+drug interactions, clinical pharmacology, and storage.
+
+It does not scan a box, read a photograph, translate label prose, check
+interactions, validate a dose, or make a recommendation. The Arabic summary for
+a drug outside the built-in dictionary is a generated sentence naming the
+generic molecule, not a translation of the English label. See
+[docs/architecture.md](docs/architecture.md) for the endpoints and the exact
+fields it reads.
+
+## Limits
+
+Isis does not check drug interactions, recommend a dose, adjust for kidney or
+liver function, or replace a prescription. Reminder delivery is best-effort:
+Doze, battery optimization, Focus modes, and vendor task killers can delay or
+suppress a notification. There is no cloud backup, export, import, or
+multi-device sync. The bundled catalog is a sample regimen, not a formulary.
+
+The full list is in [docs/limits.md](docs/limits.md).
+
+## Repository layout
+
+```text
+app/                       Android app (Kotlin, Jetpack Compose)
+  src/main/java/com/isis/regimen/
+    data/                  KeyValueStore seam and RegimenRepository
+    model/                 Domain models and the bundled catalog
+    network/               OpenFDA and RxNorm search
+    notifications/         Channels, alarm scheduling, receivers
+    timer/                 Foreground countdown service and timer math
+    ui/                    Compose screens and Material 3 theme
+  src/test/                JVM tests
+ios/
+  IsisApp/                 SwiftUI app target
+  IsisCore/                Portable Swift package (domain, data, theme)
+  IsisTests/               App unit and render tests (macOS)
+  IsisUITests/             XCUITest flows (macOS)
+docs/                      Architecture, verification, limits
+```
+
+## Documentation
+
+- [Architecture](docs/architecture.md): data model, storage keys, scheduling,
+  timer arithmetic, label reader, and RTL handling.
+- [Verification](docs/verification.md): what was built and tested, on which
+  host, and what was not.
+- [Limits](docs/limits.md): clinical scope, notification reliability, backup,
+  and platform gaps.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
 
-Author: Mohamed Salahy `<264395179+mohamedsalahi@users.noreply.github.com>`
+Author: Mohamed Salahy
+`<264395179+mohamedsalahi@users.noreply.github.com>`
