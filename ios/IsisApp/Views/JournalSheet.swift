@@ -1,6 +1,6 @@
 import SwiftUI
 import IsisDomain
-import NegativeTheme
+import IsisTheme
 
 /// The full drug journal (monograph) sheet with its own language toggle and an
 /// in-monograph filter, matching the Android `CanonicalJournalSheet`.
@@ -87,30 +87,30 @@ public struct JournalSheet: View {
     public var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: NegativeSpacing.l) {
+                VStack(alignment: .leading, spacing: IsisSpacing.l) {
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(mono.sourceAuthority)
-                                .negativeFont(NegativeTypography.labelSmall)
+                                .isisFont(IsisTypography.labelSmall)
                                 .foregroundStyle(Color(palette.primary))
                             Text(title)
-                                .negativeFont(NegativeTypography.titleLarge)
+                                .isisFont(IsisTypography.titleLarge)
                                 .foregroundStyle(Color(palette.textPrimary))
                                 .accessibilityIdentifier("journal.title")
                         }
-                        Spacer(minLength: NegativeSpacing.m)
+                        Spacer(minLength: IsisSpacing.m)
                         Button {
                             journalLanguage = journalLanguage == .en ? .ar : .en
                         } label: {
                             Text(journalCopy.journalLanguageToggle)
-                                .negativeFont(NegativeTypography.labelMedium)
+                                .isisFont(IsisTypography.labelMedium)
                                 .foregroundStyle(Color(palette.textPrimary))
-                                .padding(.horizontal, NegativeSpacing.l)
-                                .padding(.vertical, NegativeSpacing.s)
+                                .padding(.horizontal, IsisSpacing.l)
+                                .padding(.vertical, IsisSpacing.s)
                                 .background(Color(palette.surfaceSubtle))
-                                .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous))
+                                .clipShape(RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous))
                                 .overlay(
-                                    RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous)
+                                    RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous)
                                         .strokeBorder(Color(palette.outline), lineWidth: 1)
                                 )
                         }
@@ -119,7 +119,7 @@ public struct JournalSheet: View {
                     }
 
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: NegativeSpacing.s) {
+                        HStack(spacing: IsisSpacing.s) {
                             if !mono.genericName.isEmpty { PillTag("INN: \(mono.genericName)") }
                             if !mono.route.isEmpty { PillTag(mono.route) }
                             if !mono.splSetId.isEmpty { PillTag("ID: \(String(mono.splSetId.prefix(14)))") }
@@ -127,12 +127,12 @@ public struct JournalSheet: View {
                         }
                     }
 
-                    HStack(spacing: NegativeSpacing.s) {
+                    HStack(spacing: IsisSpacing.s) {
                         Image(systemName: "magnifyingglass")
                             .font(.system(size: 14))
                             .foregroundStyle(Color(palette.textSecondary))
                         TextField(journalCopy.journalFilterPlaceholder, text: $filter)
-                            .negativeFont(NegativeTypography.bodySmall)
+                            .isisFont(IsisTypography.bodySmall)
                             .foregroundStyle(Color(palette.textPrimary))
                             .accessibilityIdentifier("journal.filter")
                         if !filter.isEmpty {
@@ -147,12 +147,12 @@ public struct JournalSheet: View {
                             .accessibilityIdentifier("journal.clearFilter")
                         }
                     }
-                    .padding(.horizontal, NegativeSpacing.l)
-                    .padding(.vertical, NegativeSpacing.m)
+                    .padding(.horizontal, IsisSpacing.l)
+                    .padding(.vertical, IsisSpacing.m)
                     .background(Color(palette.surface))
-                    .clipShape(RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous))
                     .overlay(
-                        RoundedRectangle(cornerRadius: NegativeRadius.control, style: .continuous)
+                        RoundedRectangle(cornerRadius: IsisRadius.control, style: .continuous)
                             .strokeBorder(Color(palette.outline), lineWidth: 1)
                     )
 
@@ -167,17 +167,17 @@ public struct JournalSheet: View {
 
                     if filteredSections.isEmpty {
                         Text(journalCopy.journalNoMatches)
-                            .negativeFont(NegativeTypography.bodySmall)
+                            .isisFont(IsisTypography.bodySmall)
                             .foregroundStyle(Color(palette.textSecondary))
                             .accessibilityIdentifier("journal.noMatches")
                     } else {
                         ForEach(filteredSections) { section in
-                            VStack(alignment: .leading, spacing: NegativeSpacing.xs) {
+                            VStack(alignment: .leading, spacing: IsisSpacing.xs) {
                                 Text(section.heading)
-                                    .negativeFont(NegativeTypography.titleMedium)
+                                    .isisFont(IsisTypography.titleMedium)
                                     .foregroundStyle(Color(palette.primary))
                                 Text(section.body)
-                                    .negativeFont(NegativeTypography.bodyMedium)
+                                    .isisFont(IsisTypography.bodyMedium)
                                     .foregroundStyle(Color(palette.textPrimary))
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -185,10 +185,10 @@ public struct JournalSheet: View {
                         }
                     }
 
-                    Spacer(minLength: NegativeSpacing.page)
+                    Spacer(minLength: IsisSpacing.page)
                 }
-                .padding(.horizontal, NegativeSpacing.screen)
-                .padding(.vertical, NegativeSpacing.l)
+                .padding(.horizontal, IsisSpacing.screen)
+                .padding(.vertical, IsisSpacing.l)
             }
             .background(Color(palette.background).ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)

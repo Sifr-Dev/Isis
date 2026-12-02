@@ -13,15 +13,15 @@ let package = Package(
     products: [
         .library(name: "IsisDomain", targets: ["IsisDomain"]),
         .library(name: "IsisData", targets: ["IsisData"]),
-        .library(name: "NegativeTheme", targets: ["NegativeTheme"])
+        .library(name: "IsisTheme", targets: ["IsisTheme"])
     ],
     targets: [
         .target(name: "IsisDomain"),
-        .target(name: "NegativeTheme"),
+        .target(name: "IsisTheme"),
         .target(name: "IsisData", dependencies: ["IsisDomain"]),
         .testTarget(name: "IsisDomainTests", dependencies: ["IsisDomain"]),
         .testTarget(name: "IsisDataTests", dependencies: ["IsisData"]),
-        .testTarget(name: "NegativeThemeTests", dependencies: ["NegativeTheme"])
+        .testTarget(name: "IsisThemeTests", dependencies: ["IsisTheme"])
     ],
     swiftLanguageModes: [.v5]
 )

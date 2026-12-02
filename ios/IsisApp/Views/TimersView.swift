@@ -1,6 +1,6 @@
 import SwiftUI
 import IsisDomain
-import NegativeTheme
+import IsisTheme
 
 /// The dedicated timers screen: live countdown, the three clinical presets and a
 /// custom duration slider.
@@ -52,15 +52,15 @@ public struct TimersView: View {
 
     public var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: NegativeSpacing.xl) {
+            VStack(alignment: .leading, spacing: IsisSpacing.xl) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(copy.timersTitle)
-                        .negativeFont(NegativeTypography.titleLarge)
+                        .isisFont(IsisTypography.titleLarge)
                         .foregroundStyle(Color(palette.textPrimary))
                         .accessibilityAddTraits(.isHeader)
                         .accessibilityIdentifier("timers.title")
                     Text(copy.timersSubtitle)
-                        .negativeFont(NegativeTypography.bodySmall)
+                        .isisFont(IsisTypography.bodySmall)
                         .foregroundStyle(Color(palette.textSecondary))
                 }
 
@@ -68,13 +68,13 @@ public struct TimersView: View {
 
                 ForEach(presets) { preset in
                     PanelCard {
-                        HStack(spacing: NegativeSpacing.m) {
+                        HStack(spacing: IsisSpacing.m) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(preset.label(copy.language))
-                                    .negativeFont(NegativeTypography.titleMedium)
+                                    .isisFont(IsisTypography.titleMedium)
                                     .foregroundStyle(Color(palette.textPrimary))
                                 Text(copy.minutesLabel(preset.minutes))
-                                    .negativeFont(NegativeTypography.bodySmall)
+                                    .isisFont(IsisTypography.bodySmall)
                                     .foregroundStyle(Color(palette.textSecondary))
                             }
                             Spacer(minLength: 0)
@@ -94,7 +94,7 @@ public struct TimersView: View {
 
                 customCard
             }
-            .padding(NegativeSpacing.screen)
+            .padding(IsisSpacing.screen)
         }
     }
 
@@ -102,13 +102,13 @@ public struct TimersView: View {
 
     private var countdownCard: some View {
         PanelCard {
-            VStack(spacing: NegativeSpacing.m) {
+            VStack(spacing: IsisSpacing.m) {
                 Text(timer.state?.displayLabel(copy.language) ?? copy.noActiveCountdown)
-                    .negativeFont(NegativeTypography.labelMedium)
+                    .isisFont(IsisTypography.labelMedium)
                     .foregroundStyle(Color(palette.textSecondary))
 
                 Text(TimerMath.formatSeconds(timer.state?.remainingSeconds ?? 0))
-                    .negativeFont(NegativeTypography.countdownLarge, monospaced: true)
+                    .isisFont(IsisTypography.countdownLarge, monospaced: true)
                     .monospacedDigit()
                     .foregroundStyle(
                         Color(timer.state?.isCompleted == true ? palette.primary : palette.textPrimary)
@@ -116,7 +116,7 @@ public struct TimersView: View {
                     .accessibilityIdentifier("timers.countdown")
 
                 if let state = timer.state {
-                    HStack(spacing: NegativeSpacing.m) {
+                    HStack(spacing: IsisSpacing.m) {
                         if !state.isCompleted {
                             PrimaryButton(state.isRunning ? copy.pause : copy.resume) {
                                 timer.pauseResume()
@@ -134,7 +134,7 @@ public struct TimersView: View {
                         }
                         .accessibilityIdentifier("timers.stop")
                     }
-                    .padding(.top, NegativeSpacing.xs)
+                    .padding(.top, IsisSpacing.xs)
 
                     IsisProgressBar(
                         progress: TimerMath.progress(
@@ -156,14 +156,14 @@ public struct TimersView: View {
 
     private var customCard: some View {
         PanelCard {
-            VStack(alignment: .leading, spacing: NegativeSpacing.l) {
+            VStack(alignment: .leading, spacing: IsisSpacing.l) {
                 HStack {
                     Text(copy.customCountdown)
-                        .negativeFont(NegativeTypography.titleMedium)
+                        .isisFont(IsisTypography.titleMedium)
                         .foregroundStyle(Color(palette.textPrimary))
                     Spacer()
                     Text(copy.customMinutes(customMinutes))
-                        .negativeFont(NegativeTypography.labelMedium)
+                        .isisFont(IsisTypography.labelMedium)
                         .monospacedDigit()
                         .foregroundStyle(Color(palette.primary))
                         .accessibilityIdentifier("timers.customValue")

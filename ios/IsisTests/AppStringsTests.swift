@@ -1,7 +1,7 @@
 import XCTest
 @testable import Isis
 import IsisDomain
-import NegativeTheme
+import IsisTheme
 
 /// Guardrails for the in-app language switch. The Android app ships
 /// `values/strings.xml` plus `values-ar/strings.xml`; these tests fail if an
@@ -14,9 +14,9 @@ final class AppStringsTests: XCTestCase {
         text.unicodeScalars.contains { (0x0600...0x06FF).contains(Int($0.value)) }
     }
 
-    func testEveryParitySampleHasBothLanguages() {
-        XCTAssertFalse(AppStrings.paritySamples.isEmpty)
-        for sample in AppStrings.paritySamples {
+    func testEveryLocalizationSampleHasBothLanguages() {
+        XCTAssertFalse(AppStrings.localizationSamples.isEmpty)
+        for sample in AppStrings.localizationSamples {
             XCTAssertFalse(sample.english.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                            "missing English copy: \(sample)")
             XCTAssertFalse(sample.arabic.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
@@ -27,14 +27,14 @@ final class AppStringsTests: XCTestCase {
     }
 
     func testArabicSamplesAreActuallyArabic() {
-        for sample in AppStrings.paritySamples {
+        for sample in AppStrings.localizationSamples {
             XCTAssertTrue(containsArabic(sample.arabic),
                           "Arabic copy has no Arabic script: \(sample.arabic)")
         }
     }
 
     func testEnglishSamplesHaveNoArabicScript() {
-        for sample in AppStrings.paritySamples {
+        for sample in AppStrings.localizationSamples {
             XCTAssertFalse(containsArabic(sample.english),
                            "English copy leaked Arabic script: \(sample.english)")
         }
@@ -73,7 +73,7 @@ final class AppStringsTests: XCTestCase {
     func testFormattedCopyKeepsDigitsReadable() {
         XCTAssertEqual(english.protocolDay(4), "Day 4")
         XCTAssertEqual(arabic.protocolDay(4), "اليوم 4")
-        XCTAssertEqual(english.courseLimitReached(7), "Course limit reached (7 days) — Discontinue application.")
+        XCTAssertEqual(english.courseLimitReached(7), "Course limit reached (7 days). Discontinue application.")
         XCTAssertTrue(arabic.courseLimitReached(7).contains("7"))
         XCTAssertEqual(english.waitTimerButton(45), "Start 45m Wait Timer")
         XCTAssertTrue(arabic.waitTimerButton(45).contains("45"))
