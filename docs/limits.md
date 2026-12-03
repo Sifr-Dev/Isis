@@ -1,5 +1,7 @@
 # Limits
 
+**English** | [العربية](ar/limits.md)
+
 Isis is a reminder and record-keeping tool for a regimen that already exists. It
 is not a prescribing system, an interaction checker, or a medical device. This
 page lists the boundaries that matter in use, so nothing here is discovered
