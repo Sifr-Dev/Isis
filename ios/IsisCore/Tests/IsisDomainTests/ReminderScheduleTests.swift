@@ -36,18 +36,18 @@ final class ReminderScheduleTests: XCTestCase {
 
     func testSpringForwardGapShiftsToTheFirstValidInstant() {
         let zone = TimeZone(identifier: "America/New_York")!
-        // 2025-06-26 02:30 does not exist in New York (02:00 -> 03:00).
+        // 2026-11-17 02:30 does not exist in New York (02:00 -> 03:00).
         let next = ReminderSchedule.nextTrigger(
-            now: instant("2025-06-26T12:00:00", in: zone), timeZone: zone, hour: 2, minute: 30)
-        XCTAssertEqual(next, instant("2025-06-26T03:30:00", in: zone))
+            now: instant("2026-11-17T12:00:00", in: zone), timeZone: zone, hour: 2, minute: 30)
+        XCTAssertEqual(next, instant("2026-11-17T03:30:00", in: zone))
     }
 
     func testFallBackKeepsTheWallClockTimeOnTheFollowingDay() {
         let zone = TimeZone(identifier: "Europe/Berlin")!
-        // 2025-06-26 02:30 occurs twice; the schedule must still advance a day.
-        let now = instant("2025-06-26T12:00:00", in: zone)
+        // 2026-11-17 02:30 occurs twice; the schedule must still advance a day.
+        let now = instant("2026-11-17T12:00:00", in: zone)
         let next = ReminderSchedule.nextTrigger(now: now, timeZone: zone, hour: 2, minute: 30)
-        XCTAssertEqual(next, instant("2025-06-26T02:30:00", in: zone))
+        XCTAssertEqual(next, instant("2026-11-17T02:30:00", in: zone))
     }
 
     func testTimeZoneChangeReanchorsToLocalWallClock() {
@@ -78,3 +78,4 @@ final class ReminderScheduleTests: XCTestCase {
         )
     }
 }
+

@@ -52,7 +52,8 @@ final class LocalDateTests: XCTestCase {
     func testCodableUsesISOString() throws {
         let date = LocalDate(year: 2027, month: 3, day: 14)!
         let data = try JSONEncoder().encode([date])
-        XCTAssertEqual(String(data: data, encoding: .utf8), "[\"2025-06-26\"]")
+        XCTAssertEqual(String(data: data, encoding: .utf8), "[\"2026-11-17\"]")
         XCTAssertEqual(try JSONDecoder().decode([LocalDate].self, from: data), [date])
     }
 }
+

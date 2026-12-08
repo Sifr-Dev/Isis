@@ -48,15 +48,15 @@ class ReminderScheduleTest {
     @Test
     fun `spring forward gap shifts to the first valid instant`() {
         val zone = ZoneId.of("America/New_York")
-        // 2025-04-25 02:30 does not exist in New York (02:00 -> 03:00).
+        // 2026-11-17 02:30 does not exist in New York (02:00 -> 03:00).
         val next = ReminderSchedule.nextTrigger(
-            now = LocalDateTime.parse("2025-04-25T12:00:00").atZone(zone).toInstant(),
+            now = LocalDateTime.parse("2026-11-17T12:00:00").atZone(zone).toInstant(),
             zone = zone,
             hour = 2,
             minute = 30
         )
         assertEquals(
-            LocalDateTime.parse("2025-04-25T03:30:00").atZone(zone).toInstant(),
+            LocalDateTime.parse("2026-11-17T03:30:00").atZone(zone).toInstant(),
             next
         )
     }
@@ -64,11 +64,11 @@ class ReminderScheduleTest {
     @Test
     fun `fall back keeps the wall clock time on the following day`() {
         val zone = ZoneId.of("Europe/Berlin")
-        // 2025-04-25 02:30 occurs twice; the schedule must still advance a day.
-        val now = LocalDateTime.parse("2025-04-25T12:00:00").atZone(zone).toInstant()
+        // 2026-11-17 02:30 occurs twice; the schedule must still advance a day.
+        val now = LocalDateTime.parse("2026-11-17T12:00:00").atZone(zone).toInstant()
         val next = ReminderSchedule.nextTrigger(now, zone, 2, 30)
         assertEquals(
-            LocalDateTime.parse("2025-04-25T02:30:00").atZone(zone).toInstant(),
+            LocalDateTime.parse("2026-11-17T02:30:00").atZone(zone).toInstant(),
             next
         )
     }
@@ -105,3 +105,4 @@ class ReminderScheduleTest {
         )
     }
 }
+
