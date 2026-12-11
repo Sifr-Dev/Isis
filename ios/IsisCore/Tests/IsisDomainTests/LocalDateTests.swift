@@ -12,8 +12,8 @@ final class LocalDateTests: XCTestCase {
 
     func testISOStringRoundTrip() {
         let date = LocalDate(year: 2026, month: 11, day: 29)!
-        XCTAssertEqual(date.isoString, "2025-01-06")
-        XCTAssertEqual(LocalDate(isoString: "2025-01-06"), date)
+        XCTAssertEqual(date.isoString, "2026-11-29")
+        XCTAssertEqual(LocalDate(isoString: "2026-11-29"), date)
         XCTAssertNil(LocalDate(isoString: "2026-1-9"))
         XCTAssertNil(LocalDate(isoString: "not-a-date"))
     }
@@ -52,7 +52,7 @@ final class LocalDateTests: XCTestCase {
     func testCodableUsesISOString() throws {
         let date = LocalDate(year: 2027, month: 3, day: 14)!
         let data = try JSONEncoder().encode([date])
-        XCTAssertEqual(String(data: data, encoding: .utf8), "[\"2026-11-17\"]")
+        XCTAssertEqual(String(data: data, encoding: .utf8), "[\"2027-03-14\"]")
         XCTAssertEqual(try JSONDecoder().decode([LocalDate].self, from: data), [date])
     }
 }

@@ -254,7 +254,7 @@ final class RegimenRepositoryTests: XCTestCase {
 
         var local = second.getStringSet("done_dates", defaultValue: [])
         local.insert("2025-01-27")
-        XCTAssertEqual(second.getStringSet("done_dates", defaultValue: []).count, 2,
+        XCTAssertEqual(second.getStringSet("done_dates", defaultValue: []).count, 1,
                        "string sets must be copied on read, like SharedPreferences")
     }
 
