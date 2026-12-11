@@ -25,13 +25,13 @@ final class ReminderScheduleTests: XCTestCase {
     func testNextDayWhenTheReminderAlreadyPassed() {
         let next = ReminderSchedule.nextTrigger(
             now: instant("2025-01-06T09:00:00"), timeZone: utc, hour: 8, minute: 30)
-        XCTAssertEqual(next, instant("2025-01-06T08:30:00"))
+        XCTAssertEqual(next, instant("2025-01-07T08:30:00"))
     }
 
     func testExactTriggerInstantRollsToTomorrow() {
         let next = ReminderSchedule.nextTrigger(
             now: instant("2025-01-06T22:00:00"), timeZone: utc, hour: 22, minute: 0)
-        XCTAssertEqual(next, instant("2025-01-06T22:00:00"))
+        XCTAssertEqual(next, instant("2025-01-07T22:00:00"))
     }
 
     func testSpringForwardGapShiftsToTheFirstValidInstant() {
@@ -39,7 +39,7 @@ final class ReminderScheduleTests: XCTestCase {
         // 2026-11-17 02:30 does not exist in New York (02:00 -> 03:00).
         let next = ReminderSchedule.nextTrigger(
             now: instant("2026-11-17T12:00:00", in: zone), timeZone: zone, hour: 2, minute: 30)
-        XCTAssertEqual(next, instant("2026-11-17T03:30:00", in: zone))
+        XCTAssertEqual(next, instant("2026-11-18T02:30:00", in: zone))
     }
 
     func testFallBackKeepsTheWallClockTimeOnTheFollowingDay() {
@@ -47,7 +47,7 @@ final class ReminderScheduleTests: XCTestCase {
         // 2026-11-17 02:30 occurs twice; the schedule must still advance a day.
         let now = instant("2026-11-17T12:00:00", in: zone)
         let next = ReminderSchedule.nextTrigger(now: now, timeZone: zone, hour: 2, minute: 30)
-        XCTAssertEqual(next, instant("2026-11-17T02:30:00", in: zone))
+        XCTAssertEqual(next, instant("2026-11-18T02:30:00", in: zone))
     }
 
     func testTimeZoneChangeReanchorsToLocalWallClock() {

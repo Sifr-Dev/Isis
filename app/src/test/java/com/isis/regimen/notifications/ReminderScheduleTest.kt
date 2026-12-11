@@ -31,7 +31,7 @@ class ReminderScheduleTest {
             hour = 8,
             minute = 30
         )
-        assertEquals(instant("2025-01-06T08:30:00"), next)
+        assertEquals(instant("2025-01-07T08:30:00"), next)
     }
 
     @Test
@@ -42,7 +42,7 @@ class ReminderScheduleTest {
             hour = 22,
             minute = 0
         )
-        assertEquals(instant("2025-01-06T22:00:00"), next)
+        assertEquals(instant("2025-01-07T22:00:00"), next)
     }
 
     @Test
@@ -56,7 +56,7 @@ class ReminderScheduleTest {
             minute = 30
         )
         assertEquals(
-            LocalDateTime.parse("2026-11-17T03:30:00").atZone(zone).toInstant(),
+            LocalDateTime.parse("2026-11-18T02:30:00").atZone(zone).toInstant(),
             next
         )
     }
@@ -68,7 +68,7 @@ class ReminderScheduleTest {
         val now = LocalDateTime.parse("2026-11-17T12:00:00").atZone(zone).toInstant()
         val next = ReminderSchedule.nextTrigger(now, zone, 2, 30)
         assertEquals(
-            LocalDateTime.parse("2026-11-17T02:30:00").atZone(zone).toInstant(),
+            LocalDateTime.parse("2026-11-18T02:30:00").atZone(zone).toInstant(),
             next
         )
     }
