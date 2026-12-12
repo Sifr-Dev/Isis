@@ -1,16 +1,1 @@
-<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_4_5574)">
-<path d="M64 0H0V64H64V0Z" fill="#020307"/>
-<path d="M64 0H0V64H64V0Z" fill="#E8EDE9"/>
-<path d="M10.6667 10.6667H53.3333V53.3334H10.6667V10.6667Z" fill="#020307"/>
-<path d="M53.3333 21.3333H10.6667V26.1333H53.3333V21.3333Z" fill="#E8EDE9"/>
-<path d="M28.8 10.6667H24V53.3334H28.8V10.6667Z" fill="#E8EDE9"/>
-<path d="M43.2 10.6667H38.4V53.3334H43.2V10.6667Z" fill="#E8EDE9"/>
-<path d="M45.8667 43.2C48.5176 43.2 50.6667 41.0509 50.6667 38.4C50.6667 35.749 48.5176 33.6 45.8667 33.6C43.2157 33.6 41.0667 35.749 41.0667 38.4C41.0667 41.0509 43.2157 43.2 45.8667 43.2Z" fill="#E8EDE9"/>
-</g>
-<defs>
-<clipPath id="clip0_4_5574">
-<rect width="64" height="64" fill="white"/>
-</clipPath>
-</defs>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" role="img" aria-label="isis emblem"><rect x="2" y="2" width="96" height="96" rx="2" fill="#FFFFFF" stroke="#11131A" stroke-width="4"/><circle cx="50" cy="30" r="12" fill="#DC3522"/><polygon points="16,38 44,54 24,78" fill="#0D0F17"/><polygon points="84,38 56,54 76,78" fill="#2346F5"/><rect x="45" y="50" width="10" height="34" fill="#0D0F17"/></svg>
