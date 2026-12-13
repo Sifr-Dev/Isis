@@ -148,16 +148,6 @@ generic molecule, not a translation of the English label. See
 [docs/architecture.md](docs/architecture.md) for the endpoints and the exact
 fields it reads.
 
-## Limits
-
-Isis does not check drug interactions, recommend a dose, adjust for kidney or
-liver function, or replace a prescription. Reminder delivery is best-effort:
-Doze, battery optimization, Focus modes, and vendor task killers can delay or
-suppress a notification. There is no cloud backup, export, import, or
-multi-device sync. The bundled catalog is a sample regimen, not a formulary.
-
-The full list is in [docs/limits.md](docs/limits.md).
-
 ## Repository layout
 
 ```text
@@ -184,7 +174,6 @@ docs/                      Architecture, verification, limits
   timer arithmetic, label reader, and RTL handling.
 - [Verification](docs/verification.md): what was built and tested, on which
   host, and what was not.
-- [Limits](docs/limits.md): clinical scope, notification reliability, backup,
   and platform gaps.
 - [Arabic editions](docs/ar/architecture.md): the same documents in Arabic,
   starting with the architecture page.

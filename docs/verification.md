@@ -140,19 +140,6 @@ a string-level test, not a device rendering test. Arabic shaping, bidi ordering
 of mixed Arabic and Latin text, and line breaking at large type sizes were not
 verified on a device or simulator.
 
-## What the test suite does not cover
-
-- A real `SharedPreferences` file or a real iOS Application Support file. Both
-  repositories are tested through an in-memory store with the same interface.
-- `AlarmManager` or `UNUserNotificationCenter` behaviour. The scheduling
-  arithmetic is tested directly; the platform delivery is not.
-- The foreground service lifecycle, process death, and reboot.
-- The Compose or SwiftUI view tree beyond compile-time checking. The iOS render
-  tests exist but were not run here.
-- Live OpenFDA and RxNorm responses. The parsers are tested against recorded
-  shapes; the live endpoints were not called during verification.
-- Arabic shaping, bidi ordering, and mixed-direction text on a device.
-
 ## CI
 
 `.github/workflows/build-apk.yml` runs `assembleDebug`, `testDebugUnitTest`, and
