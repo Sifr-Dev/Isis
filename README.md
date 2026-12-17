@@ -184,5 +184,5 @@ docs/                      Architecture, verification, limits
 
 MIT. See [LICENSE](LICENSE).
 
-Author: Mohamed Salahy
-`<salahy@tutanota.com>`
+Author: Mohamed Salahi
+`<Salahi@tutanota.com>`
